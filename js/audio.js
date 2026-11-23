@@ -1,0 +1,30 @@
+/* audio.js — 模組 2：音樂載入、備用合成音樂、音效
+   注意：所有 js 檔都是一般 <script>（非 module），共用同一個全域範圍，載入順序見 index.html，不可任意調換。 */
+/* ===== 模組 2：音訊與譜面 ===== */
+async function loadAudio(){
+ buf=null;chartKind='synth';
+ try{
+  let ab;
+  if(file){ab=await file.arrayBuffer();chartKind='custom'}
+  else{try{const r=await fetch('mole_chase_7beat.mp3');if(!r.ok)throw 0;ab=await r.arrayBuffer();chartKind='custom'}catch(e){const r2=await fetch('assets/music/morning-on-the-porch.mp3');if(!r2.ok)throw new Error('內建音樂讀取失敗（請用 localhost 開啟，不要直接雙擊 index.html）');ab=await r2.arrayBuffer();chartKind='embed'}}
+  buf=await AC.decodeAudioData(ab);
+ }catch(e){console.warn('音樂載入失敗，改用備用合成音樂：',e);buf=null;chartKind='synth'}
+}
+function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function synthMusic(T0){ // Fallback：方波旋律 + 白噪聲鼓點，全部以 AudioContext 時間預排
+ const nb=noiseBuf(),sc=[262,294,330,392,440,392,330];
+ const osc=(t,f,d,type,v)=>{const o=AC.createOscillator(),g=GAIN();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);o.start(t);o.stop(t+d)};
+ const noise=(t,d,v)=>{const s=AC.createBufferSource(),g=GAIN();s.buffer=nb;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g);s.start(t);s.stop(t+d)};
+ for(const T of BEAT7_SYNTH)for(let j=0;j<8;j++){const t=T0+(T-(7-j)*.525)/rate;
+  osc(t,sc[(j+(T/4.2|0))%7]*(j===7?2:1),.25,'square',.12);
+  if(j%2===0)osc(t,120,.15,'sine',.4);else noise(t,.05,.15);if(j===7)noise(t,.2,.3)}
+}
+function playMusic(T0){
+ if(buf){const s=AC.createBufferSource();s.buffer=buf;s.playbackRate.value=rate;s.connect(AC.destination);s.start(T0)}else synthMusic(T0);
+}
+function sfx(type){const t=AC.currentTime,o=AC.createOscillator(),g=GAIN();
+ if(type==='P'){o.type='square';o.frequency.setValueAtTime(988,t);o.frequency.setValueAtTime(1319,t+.07)}
+ else if(type==='G'){o.type='square';o.frequency.setValueAtTime(660,t)}
+ else{o.type='sawtooth';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(60,t+.3)}
+ g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);o.start(t);o.stop(t+.3)}
+

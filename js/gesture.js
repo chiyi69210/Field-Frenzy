@@ -1,0 +1,132 @@
+/* gesture.js — 模組 1：鏡頭與 MediaPipe 手勢辨識（握拳／張開／翻掌、揮手、比讚）
+   注意：所有 js 檔都是一般 <script>（非 module），共用同一個全域範圍，載入順序見 index.html，不可任意調換。 */
+/* ===== 模組 1：手勢辨識（掌心向心收縮率） ===== */
+/* 閾值改為「相對於你張開手時的 R」：自動取最近 5 秒的高值當作張開基準，也可按「校準」手動量測 */
+const CR={low:.62,mid:.72,high:.85};let fistPend=null,palmSide=0,flipT=-9,edgeOn=false,flexPk=[0,0,0,0,0],openFlex=1e9,flexOpenAt=1e9,gripMin=1,gripRef=1,lastCamRec=null,sens='mid',gs='NONE',Rs=1,calRef=null,calUntil=0,cal=[],win=[];
+try{const c=+localStorage.getItem('moleCal');if(c>.5&&c<2)calRef=c}catch(e){}
+function openRef(){if(calRef)return calRef;if(win.length<10)return .95;const a=win.map(v=>v.r).filter(r=>r<1.5).sort((x,y)=>x-y);return a.length<5?.95:Math.max(.7,a[Math.floor(a.length*.85)])} // 備用（沒有 3D 資料時）；排除手斜放時異常放大的數值
+/* 握拳／張開改用「3D 手指彎曲角度」判斷：不受手斜放、側面、手背朝鏡頭影響。
+   基準＝最近 6 秒張開時的彎曲（取偏低的 20% 位置），超過基準＋門檻算握拳，回到基準＋門檻×0.55 以下算張開 */
+let fwin=[],calF=null,frameWarn='';
+try{const v=localStorage.getItem('moleCalF');if(v!==null&&isFinite(+v))calF=+v;localStorage.removeItem('moleCal')}catch(e){} // 舊版的校準值（手的輪廓）不再使用
+calRef=null;
+const FD={low:95,mid:75,high:60}; // 靈敏度：彎多少度算握拳
+function flexBase(){if(calF!=null)return calF;if(fwin.length<15)return 35;const a=fwin.map(v=>v.f).sort((x,y)=>x-y);return Math.min(100,a[Math.floor(a.length*.2)])}
+function setG(s,cls){const m=s.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);$('gstate').innerHTML=m?`<span class="ge">${m[1]}</span><small>${m[2]}</small>`:`<small>${s}</small>`;$('gstate').className='tile '+(cls||'')}
+/* 手指彎曲度：用 MediaPipe 的 3D 手部關節（世界座標，公尺）計算每個關節偏離伸直的角度。
+   四指＝MCP＋PIP＋DIP 三關節總和（完整握拳約 260 度）；拇指＝MCP＋IP（約 130 度） */
+const FCH=[[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20]],FNORM=[130,260,260,260,260],FNAME=['拇指','食指','中指','無名指','小指'];
+function jang(a,b,c){const u=[b.x-a.x,b.y-a.y,b.z-a.z],v=[c.x-b.x,c.y-b.y,c.z-b.z],n=Math.hypot(...u)*Math.hypot(...v)||1e-9;return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/n)))*180/Math.PI}
+function fingerFlex(P){return FCH.map((ch,f)=>{let s=0;for(let k=f===0?2:1;k<ch.length-1;k++)s+=jang(P[ch[k-1]],P[ch[k]],P[ch[k+1]]);return s})}
+/* 結算畫面比讚：每隻手各自判斷（最多兩隻手），比出讚維持 0.2 秒就冒出一個「讚」，一直比著每 0.7 秒再冒一個 */
+const thumbSt={};
+function thumbsUpOf(L,W,a){const w=L[0],t=L[4],mc=L[2],hs=Math.hypot((L[9].x-w.x)*a,L[9].y-w.y)||1e-6,FX=fingerFlex(W&&W.length===21?W:L.map(p=>({x:p.x*a,y:p.y,z:(p.z||0)*a})));
+ return (mc.y-t.y)/hs>.35&&Math.abs((t.x-mc.x)*a)<Math.abs(t.y-mc.y)*1.4&&[5,6,8,12,16,20].every(i=>L[i].y>t.y+.01)&&[1,2,3,4].filter(i=>FX[i]>95).length>=3} // 拇指朝上且在最上面、其他手指至少三根彎起
+function checkThumbs(res){
+ if(!document.body.classList.contains('endshow'))return;const hs=res.multiHandLandmarks||[],nw=performance.now(),a=($('cam').videoWidth||4)/($('cam').videoHeight||3),seen={};
+ hs.forEach((L,i)=>{let key=(res.multiHandedness&&res.multiHandedness[i]&&res.multiHandedness[i].label)||'h';if(seen[key])key+=i;seen[key]=1;
+  const st=thumbSt[key]||(thumbSt[key]={t0:0,last:0});
+  if(thumbsUpOf(L,res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[i],a)){if(!st.t0)st.t0=nw;if(nw-st.t0>200&&nw-st.last>700){st.last=nw;spawnLike()}}else st.t0=0});
+ for(const k in thumbSt)if(!seen[k])thumbSt[k].t0=0}
+function onHands(res){
+ checkThumbs(res);
+ const L=res.multiHandLandmarks&&res.multiHandLandmarks[0],g=$('gstate');
+ if(!L){gs='NONE';palmSide=0;fistPend=null;frameWarn='';setG('未偵測到手');waveFeed(null,null,performance.now());return}
+ const a=($('cam').videoWidth||4)/($('cam').videoHeight||3),w=L[0],m=L[9];
+ const cx=(w.x+m.x)/2*a,cy=(w.y+m.y)/2;let s=0;
+ for(const p of L)s+=Math.hypot(p.x*a-cx,p.y-cy);
+ const R=(s/L.length)/(Math.hypot((m.x-w.x)*a,m.y-w.y)||1e-6),nw=performance.now();
+ const WL=res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[0],has3D=!!(WL&&WL.length===21),FX=fingerFlex(has3D?WL:L.map(p=>({x:p.x*a,y:p.y,z:(p.z||0)*a}))),F4=(FX[1]+FX[2]+FX[3]+FX[4])/4;
+ {let x0=9,x1=-9,y0=9,y1=-9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)} // 手在畫面中的位置與大小
+  frameWarn=x0<.01||x1>.99||y0<.01||y1>.99?'手超出畫面':y1-y0>.75||x1-x0>.7?'手太靠近鏡頭':Math.max(x1-x0,y1-y0)<.15?'手離鏡頭太遠':''}
+ waveFeed((w.x+m.x)/2,(w.y+m.y)/2,nw);Rs=Rs*.5+R*.5;
+ if(calUntil){
+  if(nw<calUntil){cal.push(F4);setG('校準中 請張開手掌');return}
+  calUntil=0;if(cal.length>5){cal.sort((p,q)=>p-q);calF=Math.min(100,cal[cal.length>>1]);try{localStorage.setItem('moleCalF',calF.toFixed(1))}catch(e){}}cal=[];$('calBtn').textContent='已校準✓';
+ }
+ win.push({t:nw,r:Rs});while(win.length&&nw-win[0].t>5000)win.shift();
+ if(!frameWarn)fwin.push({t:nw,f:F4});while(fwin.length&&nw-fwin[0].t>6000)fwin.shift();
+ const ref=openRef(),base=flexBase(),cT=base+FD[sens],oT=base+FD[sens]*.55;
+ const fistLike=has3D?F4>cT:Rs<ref*CR[sens],openLike=has3D?F4<oT:Rs>Math.min(ref*.97,ref*CR[sens]+ref*.12);
+ $('rv').textContent=Math.round(F4);$('barf').style.width=Math.max(0,Math.min(100,F4/240*100))+'%'; // 上方長條：手指彎曲角度
+ $('tkC').style.left=Math.min(98,cT/240*100)+'%';$('tkO').style.left=Math.min(98,oT/240*100)+'%';
+ {const ax=(L[5].x-w.x)*a,ay=L[5].y-w.y,bx=(L[17].x-w.x)*a,by=L[17].y-w.y,cz=(ax*by-ay*bx)/(Math.hypot(ax,ay)*Math.hypot(bx,by)||1e-9);
+  edgeOn=Math.abs(cz)<.15; // 手掌側面朝鏡頭（可能正在翻）
+  if(palmSide===0){if(Math.abs(cz)>.25&&!fistLike)palmSide=Math.sign(cz)}
+  else if(cz*palmSide<-.2&&gs!=='CLOSED'&&!fistLike){palmSide=-palmSide;flipT=nw;if(adv()&&playing)action('cam',sentAC,'flip')}} // 握拳時辨識常會把手心手背弄反，所以握拳中不算翻掌
+ if(gs==='CLOSED'){gripMin=Math.min(gripMin,Rs);for(let i=0;i<5;i++)flexPk[i]=Math.max(flexPk[i],FX[i])}else openFlex=Math.min(openFlex,F4); // 握拳期間取最大彎曲；張開期間取最小彎曲
+ const fireFist=ac=>{gs='CLOSED';gripMin=Rs;gripRef=ref;flexPk=FX.slice();flexOpenAt=openFlex;openFlex=1e9;lastCamRec=null;fistPend=null;action('cam',ac,'fist')};
+ if(fistPend&&flipT>=fistPend.t)fistPend=null; // 剛剛其實是手在翻面，不是握拳
+ if(gs==='OPEN'&&fistLike&&nw-flipT>300){
+  if(adv()&&edgeOn&&!fistPend)fistPend={t:nw,ac:sentAC}; // 手側面朝鏡頭：先等 0.35 秒看是不是在翻掌，確定是握拳再用當初的時間判定
+  else if(!fistPend||!edgeOn||nw-fistPend.t>350)fireFist(fistPend?fistPend.ac:sentAC)}
+ else if(fistPend&&!fistLike)fistPend=null;
+ else if(openLike&&gs!=='OPEN'){if(gs==='CLOSED'&&lastCamRec){lastCamRec.grip=Math.round(Math.max(0,1-gripMin/gripRef)*100);lastCamRec.flex=flexPk.map(Math.round);lastCamRec.flexOpen=flexOpenAt<1e8?Math.round(flexOpenAt):null}lastCamRec=null;gs='OPEN'}
+ if(frameWarn)setG('⚠️ '+frameWarn,'warn');else setG(gs==='CLOSED'?'✊ 握拳':gs==='OPEN'?'🖐 張開':'請張開手掌',gs==='CLOSED'?'closed':gs==='OPEN'?'open':'');
+}
+$('calBtn').onclick=()=>{cal=[];calUntil=performance.now()+2000;calF=null};
+/* 揮手開始：在練習說明或練習完成畫面對鏡頭揮手（左右或上下都可以），連續 3 秒才觸發。
+   防手抖：手的位置先經過低通濾波（約 2 Hz，手抖多在 4～12 Hz，會被大幅削弱），
+   每次換方向還要移動畫面的 3% 以上、且距離上次換方向 0.18 秒以上；手停下來進度就停住，超過 1.5 秒沒有換方向或手離開畫面 0.6 秒就歸零 */
+const WAVE_NEED=3000,WAVE_AMP=.03,WAVE_FC=2,WAVE_GAP=1500,WAVE_HOLD=500,WAVE_LOST=600;
+let wv={acc:0,lastT:0,lost:0,lastRev:0,start:0,ax:[]};
+const waveAxis=()=>({f1:null,f2:null,dir:0,ext:null,mn:null,mx:null,lastRev:0});
+function waveOv(){return !$('tutOv').classList.contains('hide')?'tutOv':!$('tutDoneOv').classList.contains('hide')&&now()-tdShownAt>1?'tutDoneOv':null}
+function waveGo(){const o=waveOv();waveReset();if(o==='tutOv')startTutorial();else if(o==='tutDoneOv')tdPrimary().click()}
+function waveReset(){wv.acc=0;wv.lastRev=0;wv.start=0;wv.ax=[waveAxis(),waveAxis()];waveUI()}
+function waveUI(){document.querySelectorAll('.waveFill').forEach(e=>e.style.width=Math.min(100,wv.acc/WAVE_NEED*100)+'%');
+ document.querySelectorAll('.waveLbl').forEach(e=>e.textContent=wv.acc>0?`👋 繼續揮手… ${Math.max(0,(WAVE_NEED-wv.acc)/1000).toFixed(1)} 秒`:'👋 揮手進度')}
+function waveFeed(x,y,t){
+ const endMode=document.body.classList.contains('endshow');
+ if(!waveOv()&&!endMode){if(wv.acc||wv.lastRev)waveReset();wv.lastT=t;return}
+ const dt=wv.lastT?Math.min(150,t-wv.lastT):33;wv.lastT=t;
+ if(x==null){if(!wv.lost)wv.lost=t;else if(t-wv.lost>WAVE_LOST)waveReset();return}
+ wv.lost=0;if(wv.ax.length<2)wv.ax=[waveAxis(),waveAxis()];
+ const k=1-Math.exp(-2*Math.PI*WAVE_FC*dt/1000); // 兩級低通濾波
+ [x,y].forEach((v,i)=>{const A=wv.ax[i];
+  if(A.f1==null){A.f1=A.f2=A.ext=A.mn=A.mx=v;return}
+  A.f1+=(v-A.f1)*k;A.f2+=(A.f1-A.f2)*k;const X=A.f2;
+  if(A.dir===0){A.mn=Math.min(A.mn,X);A.mx=Math.max(A.mx,X);if(A.mx-A.mn>WAVE_AMP){A.dir=X>=(A.mn+A.mx)/2?1:-1;A.ext=X}}
+  else if((X-A.ext)*A.dir>0)A.ext=X; // 同方向繼續移動：更新最遠點
+  else if(Math.abs(X-A.ext)>WAVE_AMP&&t-A.lastRev>180){A.dir=-A.dir;A.ext=X;A.lastRev=t;if(!wv.start||t-wv.lastRev>WAVE_GAP){wv.start=t;wv.streak=0}wv.streak=(wv.streak||0)+1;wv.lastRev=t}});
+ if(endMode){if(wv.streak>=2&&t-wv.lastRev<800)endWaveT=performance.now();return} // 往回超過門檻：換方向一次
+ // 進度＝這一串揮手從第一次換方向起算的時間，但最多只算到最近一次換方向後 0.5 秒：手停下來進度就不再增加
+ if(wv.lastRev&&t-wv.lastRev<WAVE_GAP)wv.acc=Math.min(t,wv.lastRev+WAVE_HOLD)-wv.start;else if(wv.lastRev){wv.acc=0;wv.lastRev=0;wv.start=0}
+ waveUI();if(wv.acc>=WAVE_NEED)waveGo();
+}
+/* 鏡頭管線：自己控制取幀，並有「看門狗」— 偵測結果停滯超過 2.5 秒就自動重建 MediaPipe */
+let HD=null,busy=false,lastRes=0,lastRebuild=0,sentAC=null;
+function mkHands(grace){
+ try{if(HD)HD.close()}catch(e){}
+ HD=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+ HD.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.4,minTrackingConfidence:.4}); // 稍微放寬，手背朝鏡頭時比較不會跟丟
+ HD.onResults(r=>{lastRes=performance.now();try{onHands(r)}catch(e){}});
+ busy=false;lastRes=performance.now()+grace;
+}
+/* 手部辨識是最耗電的部分：封面、暫停、編輯器時不跑；說明畫面與結算畫面每秒 20 次；
+   遊戲中只有每個握拳／翻掌拍前 1.2 秒到後 0.8 秒用每秒 30 次（時間要準），其他時間每秒 12 次 */
+function camRate(){
+ if(document.hidden||shown('startOv')||shown('pauseOv')||(typeof ed!=='undefined'&&ed.on))return 0;
+ if(calUntil)return 30;
+ if(shown('tutOv')||shown('tutDoneOv')||document.body.classList.contains('endshow')||ending)return 20;
+ if(playing&&!paused){const ts=songTime(),near=t=>{const d=(ts-t)/rate;return d>-1.2&&d<.8};return chart.some(near)||flips.some(near)?30:12}
+ return 12}
+let camIdle=true,camResume=0;
+function camLoop(){
+ requestAnimationFrame(camLoop);const r=camRate(),n=performance.now();
+ if(!r){camIdle=true;return}if(camIdle){camIdle=false;camResume=n} // 剛恢復：給辨識一點時間，不要誤以為卡住
+ if(!frameDue(camSt,r))return;const v=$('cam');if(v.readyState<2)return;
+ if(n-Math.max(lastRes,camResume)>2500&&n-lastRebuild>3000){lastRebuild=n;gs='NONE';setG('鏡頭重新連線中…');mkHands(5000);return}
+ if(busy)return;busy=true;
+ sentAC=AC&&AC.state==='running'?AC.currentTime:null; // 記下這一幀送出時的音訊時間，扣掉辨識運算的延遲
+ HD.send({image:v}).then(()=>{busy=false}).catch(()=>{busy=false});
+}
+async function startCamera(){
+ try{
+  if(typeof Hands==='undefined')throw 0;
+  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:480,height:360},audio:false});
+  const v=$('cam');v.srcObject=st;await v.play();$('camMsg').style.display='none';mkHands(12000);camLoop();
+ }catch(e){$('camMsg').textContent='鏡頭無法使用，請改用下方按鈕或空白鍵';setG('手動模式')}
+}
+$('sensBtn').onclick=()=>{sens={low:'mid',mid:'high',high:'low'}[sens];$('sensLbl').textContent={low:'低',mid:'中',high:'高'}[sens]};
+

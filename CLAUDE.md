@@ -1,0 +1,75 @@
+# 田園大追捕 — 專案說明（給 AI 與開發者）
+
+## 這是什麼
+手部復健節奏遊戲（直式手機畫面 9:16）。玩家跟著音樂數 1～8 拍，**第 8 拍「噠」時握拳**抓老鼠；
+進階模式另外要在**第 4 拍翻掌**（手心↔手背）。用 MediaPipe Hands 從前鏡頭偵測手勢，
+遊戲結束後可下載成績圖、匯出給治療師的 Excel 報表。
+玩家可能是復健中的病人或長輩：**操作要簡單、字要大、失敗時的提示要溫和**。
+
+## 怎麼執行
+- **一定要用 localhost 開啟**，不能直接雙擊 index.html（音樂用 fetch 讀取，file:// 會失敗並改用備用合成音樂）。
+  - VS Code：安裝「Live Server」擴充套件 → 右下角 Go Live
+  - 或在專案資料夾執行 `npx serve .` 或 `python -m http.server 8000`
+- 鏡頭需要 localhost 或 https。手機測試請部署到 https（GitHub Pages、Netlify 等）。
+- 需要網路：MediaPipe、Google Fonts、SheetJS（匯出 Excel 時才載入）都從 CDN 讀取。
+- **沒有建置步驟**、沒有 npm 套件，純 HTML/CSS/JS。
+
+## 檔案結構
+```
+index.html          畫面結構（所有覆蓋層、按鈕、譜面編輯器的 HTML）
+css/style.css       全部樣式
+js/                 依下列順序載入（順序寫在 index.html，不可調換）
+  core.js           全域變數、$()、譜面拍點表（BEAT7_EMBED 等）、songTime()
+  gesture.js        鏡頭、MediaPipe、握拳/張開/翻掌判斷、揮手開始、結算比讚
+  audio.js          載入音樂、備用合成音樂、音效 sfx()
+  judge.js          難度、速度、判定 action()、計分、進階模式翻掌拍
+  metronome.js      節拍器（滴/噠）與指示燈
+  render.js         主畫面繪圖（地球輪軸/天空輪軸、農夫、老鼠）、效能自動降級
+  ending.js         結局動畫
+  flow.js           遊戲流程、練習關（含延遲校準）
+  celebrate.js      結算彩帶、紙花
+  report.js         成績圖、治療師 Excel 報表（失敗時改存 CSV）
+  bgm.js            封面背景音樂
+  editor.js         譜面編輯器（開發者模式）
+  dev.js            開發者模式（標題連點 7 次 + 密碼，密碼在 DEV_PIN）
+  main.js           啟動：resize(); frame();
+assets/music/
+  morning-on-the-porch.mp3   遊戲音樂（約 80 BPM，譜面 = BEAT7_EMBED）
+  the-sunny-porch.mp3        封面背景音樂
+```
+
+## 重要架構規則
+- **所有 js 檔都是一般 `<script>`，不是 ES module**，共用同一個全域範圍。
+  HTML 裡的 `onclick="edClose()"` 等依賴全域函式。若要改成 module，必須一次全部改並處理這些 inline handler。
+- **載入順序有意義**：檔案頂層會直接執行程式（例如綁定按鈕），只能用到前面檔案已定義的東西。
+  新增檔案時放在正確位置，改完要確認 console 沒有 ReferenceError。
+- 時間一律以 **AudioContext.currentTime** 為準（`songTime()`），不要改用 Date 或 setTimeout 判斷拍點。
+- 設定存在 localStorage，key 前綴 `mole`（moleDiff、moleSpeed、moleMode、moleMetro、moleLat、moleLatFlip、moleCalF、moleQ、molechart:*）。
+  改格式時要相容舊資料。
+- 想換音樂：在專案根目錄放 `mole_chase_7beat.mp3` 會優先使用（譜面改用 BEAT7_SPEC）；
+  或在開發者模式選檔，並用譜面編輯器重新打點。
+
+## 調整過、不要隨便改的數值（改之前先問）
+這些都是實測調出來的，改了會直接影響病人能不能玩：
+- 判定寬容度 `DIFF`（judge.js）：普通 P 0.09 秒 / G 0.19 秒；容易 P 0.22 / G 0.45
+- 計分 `SIG=.127`：誤差 0 ms = 100 分、約 150 ms = 50 分，與難度無關
+- 握拳判斷用 **3D 手指彎曲角度**，門檻 `FD`（gesture.js）：靈敏度 低 95° / 中 75° / 高 60°；張開門檻 = 握拳門檻 × 0.55
+- 動作防抖：兩次動作至少間隔 0.18 秒；側面翻掌時延後 0.35 秒確認是否為握拳
+- 揮手開始：低通濾波 2 Hz（濾掉 4～12 Hz 手抖）、需連續揮 3 秒
+- 練習關 12 組（前 2 組暖身不計），用中位數算出延遲校正 calOff（限制在 −0.2～0.4 秒）
+- 鏡頭辨識頻率會依情況切換（0 / 12 / 20 / 30 fps）以省電，見 `camRate()`
+
+## 測試方式
+- 開發時沒有手勢也能測：**空白鍵 = 握拳/抓**，畫面下方「抓！」按鈕也可以。
+- 自動化測試可用 Playwright + Chrome 參數
+  `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream`（假鏡頭，不會偵測到手，但流程可跑）。
+- 每次修改後至少確認：
+  1. console 沒有錯誤（mole_chase_7beat.mp3 的 404 是正常的）
+  2. 封面 → 開始遊戲 → 練習說明 → 空白鍵開始練習 → 練習完成 → 正式遊戲 → 結算畫面，能走完
+  3. 成績圖下載、Excel 匯出可用
+- 手勢相關的修改一定要請人實際對鏡頭測試，並在手機上（iPhone Safari、LINE 內建瀏覽器）確認。
+
+## 工作習慣
+- 一次只改一件事，改完能玩再進行下一件，並用 git commit 存檔。
+- 介面文字一律使用繁體中文（台灣用語）。
+- 程式碼註解用繁體中文，說明「為什麼」這樣做。
