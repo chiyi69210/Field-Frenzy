@@ -85,6 +85,18 @@ body.ended #catchBtn{visibility:hidden}
 #diffRow,#spdRow,#metRow,#modeRow{display:flex;align-items:center;gap:8px;background:rgba(255,243,214,.93);border:3px solid #7a4a22;border-radius:14px;padding:6px 10px;color:#5a3a1c;font-weight:700;font-size:15px}
 .dfb,.spb,.mtb,.mdb{background:#e9d9b4;color:#7a5a34;font-weight:700;font-size:17px;padding:6px 20px;border-radius:10px;border:3px solid #b99a63}
 .mdb small{display:block;font-size:11px}
+/* 音量調整：滑桿和圓鈕做大，長輩手指比較好拖 */
+#volBtn{background:#fff3d6;color:#5a3a1c;font-weight:700;font-size:15px;padding:6px 10px;border-radius:10px;border:3px solid #7a4a22;white-space:nowrap}
+#volCard{width:340px}
+.vrow{display:flex;align-items:center;gap:10px;margin:14px 0}
+.vl{font-size:18px;font-weight:900;width:92px;flex:none}
+.vv{font-size:18px;width:52px;text-align:right;flex:none;color:#d9531a}
+.vrow input[type=range]{flex:1;min-width:0;height:36px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;touch-action:none}
+.vrow input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:#e0cfa6;border:2px solid #b99a63}
+.vrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:linear-gradient(#ffb23a,#f39c1f);border:3px solid #7a4a22}
+.vrow input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:#e0cfa6;border:2px solid #b99a63}
+.vrow input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:linear-gradient(#ffb23a,#f39c1f);border:3px solid #7a4a22}
+#volTip{font-size:14px;font-weight:700;color:#8a6a4a;text-align:center;min-height:0}
 .dfb.on,.spb.on,.mtb.on,.mdb.on{background:linear-gradient(#ffb23a,#f39c1f);color:#3b2410;border-color:#7a4a22;box-shadow:0 3px 0 #a86408}
 #devPanel{display:none;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;background:rgba(20,20,30,.85);border-radius:12px;padding:8px 12px;font-size:12px}
 body.dev #devPanel{display:flex}

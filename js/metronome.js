@@ -17,7 +17,7 @@ function metroTick(ts){ // 預先排程 0.15 秒內的拍子，用 AudioContext 
  if(!playing||paused||rec)return;
  while(clickIdx<clicks.length&&clicks[clickIdx].t<=ts+.15*rate){const k=clicks[clickIdx++];if(!metro&&!tut)continue;
   const at=t0+k.t/rate;if(at<AC.currentTime-.01)continue;
-  const strong=k.c===4||k.c===8,o=AC.createOscillator(),g=GAIN();o.type=strong?'square':'sine';o.frequency.setValueAtTime(strong?880:1760,at);
+  const strong=k.c===4||k.c===8,o=AC.createOscillator(),g=GAIN('metro');o.type=strong?'square':'sine';o.frequency.setValueAtTime(strong?880:1760,at);
   g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(strong?.32:.22,at+.002);g.gain.exponentialRampToValueAtTime(.001,at+(strong?.12:.05));
   o.connect(g);o.start(at);o.stop(at+.13);clickSrc.push({n:o,at});if(clickSrc.length>16)clickSrc.shift()}
 }

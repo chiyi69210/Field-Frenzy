@@ -5,15 +5,17 @@
    iPhone／LINE 內建瀏覽器不能用程式調整 <audio> 音量，所以淡出只是盡量做，0.4 秒後一定停止。 */
 let bgm=null,bgmWant=false,bgmFadeT=null,bgmStopT=null;
 const coverOn=()=>!$('startOv').classList.contains('hide');
+const BGM_VOL=.45; // 封面音樂本身的音量，再乘上「音樂」滑桿
+function bgmApplyVol(){if(bgm)try{bgm.volume=BGM_VOL*volGain(VOL.music)}catch(e){}}
 function bgmEl(){if(!bgm){bgm=new Audio('assets/music/the-sunny-porch.mp3');bgm.loop=true;bgm.preload='auto';bgm.setAttribute('playsinline','')}return bgm}
 function bgmPlay(){
- if(!coverOn())return;bgmWant=true;const a=bgmEl();clearInterval(bgmFadeT);clearTimeout(bgmStopT);try{a.volume=.45}catch(e){}
+ if(!coverOn())return;bgmWant=true;const a=bgmEl();clearInterval(bgmFadeT);clearTimeout(bgmStopT);bgmApplyVol()
  if(a.paused){const pr=a.play();if(pr)pr.catch(()=>{})}
 }
 function bgmStop(){
  bgmWant=false;if(!bgm||bgm.paused)return;const a=bgm;clearInterval(bgmFadeT);clearTimeout(bgmStopT);
  bgmFadeT=setInterval(()=>{try{a.volume=Math.max(0,a.volume-.06)}catch(e){}},40);
- bgmStopT=setTimeout(()=>{clearInterval(bgmFadeT);a.pause();a.currentTime=0;try{a.volume=.45}catch(e){}},400);
+ bgmStopT=setTimeout(()=>{clearInterval(bgmFadeT);a.pause();a.currentTime=0;bgmApplyVol()},400);
 }
 // 手機上「按下」那一刻瀏覽器還不一定允許出聲（要等手指放開），所以放開、點擊時都再試一次
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#startBtn,#edBtn'))return;if(coverOn()&&(!bgm||bgm.paused))bgmPlay()},true));

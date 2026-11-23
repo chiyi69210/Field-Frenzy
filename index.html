@@ -23,7 +23,7 @@
 <div id="coverBot"><div id="rules">跟著節拍數 1～8，<b style="color:#d9531a">第 8 拍「噠」</b>時握拳抓鼠！<br>先練習一次，再跟著音樂玩</div>
 <div id="diffRow"><span>難度</span><button class="dfb" data-d="easy">容易</button><button class="dfb" data-d="normal">普通</button></div>
 <div id="modeRow"><span>玩法</span><button class="mdb" data-m="basic">基本<small>只握拳</small></button><button class="mdb" data-m="adv">進階<small>＋第 4 拍翻掌</small></button></div>
-<div id="metRow"><span>節拍器</span><button class="mtb" data-m="1">開</button><button class="mtb" data-m="0">關</button></div>
+<div id="metRow"><span>節拍器</span><button class="mtb" data-m="1">開</button><button class="mtb" data-m="0">關</button><button class="volOpen" id="volBtn">🔊 音量</button></div>
 <div id="spdRow"><span>速度</span><button class="spb" data-s="0.8">慢速<small>0.8×</small></button><button class="spb" data-s="1">正常<small>1×</small></button><button class="spb" data-s="1.5">快速<small>1.5×</small></button></div>
 <button class="big" id="startBtn">▶ 開始遊戲</button>
 <div id="devPanel"><div id="devBar" style="color:#4fc3f7">🛠 開發者模式已開啟　<button id="devOut" style="text-decoration:underline">退出</button></div>
@@ -32,8 +32,15 @@
 <label><input type="checkbox" id="rec"> 錄譜模式（空白鍵打點）</label>
 <button class="big" id="edBtn">🛠 譜面編輯</button></div>
 <div id="status"></div></div></div>
-<div class="ov hide" id="pauseOv"><div style="font-size:32px;font-weight:900;color:#fc3">⏸ 暫停中</div><button class="big" id="resumeBtn">▶ 繼續</button><button class="big" id="restartBtn" style="background:#8bd">🔄 重新開始</button><button class="big" id="pHomeBtn" style="background:#4fc3f7">🏠 回到首頁</button></div>
+<div class="ov hide" id="pauseOv"><div style="font-size:32px;font-weight:900;color:#fc3">⏸ 暫停中</div><button class="big" id="resumeBtn">▶ 繼續</button><button class="big volOpen" style="background:#b9e08a">🔊 音量</button><button class="big" id="restartBtn" style="background:#8bd">🔄 重新開始</button><button class="big" id="pHomeBtn" style="background:#4fc3f7">🏠 回到首頁</button></div>
 <div class="ov hide" id="endOv"><img id="endImg" alt="成績圖"><div id="endBot"><div id="endBtns2"><button class="mini" id="imgBtn">📷 下載成績圖</button><button class="mini" id="xlsBtn">📊 匯出治療師報表</button></div><div id="endBtns"><button class="big" id="againBtn">再玩一次</button><button class="big" id="homeBtn" style="background:#4fc3f7">回到首頁</button></div></div></div>
+<!-- 音量調整：封面與暫停畫面共用同一個視窗 -->
+<div class="ov hide" id="volOv"><div class="tcard" id="volCard"><div class="tt">🔊 音量調整</div>
+<div class="vrow"><span class="vl">🎵 音樂</span><input type="range" min="0" max="100" step="5" data-k="music"><b class="vv"></b></div>
+<div class="vrow"><span class="vl">🔔 節拍器</span><input type="range" min="0" max="100" step="5" data-k="metro"><b class="vv"></b></div>
+<div class="vrow"><span class="vl">✨ 音效</span><input type="range" min="0" max="100" step="5" data-k="sfx"><b class="vv"></b></div>
+<div id="volTip"></div></div>
+<button class="big" id="volDone">✓ 好了</button></div>
 <div class="ov" id="tapOv"><div id="tapTxt">👆 點一下畫面開始</div><div id="tapSub">（或按任意鍵）</div></div>
 <div class="ov hide" id="tutOv"><div class="tcard"><div class="tt">先來練習一下！</div><div class="tx" id="tutTx">① 仔細聽節拍器：<br>　<b>滴、滴、滴、噠、滴、滴、滴、噠</b><br>② 數到<b style="color:#d9531a">第 8 拍的「噠」</b>時，<b>握拳一次</b><br>③ 練習約 1 分鐘，不會放音樂</div><div id="tutCam" class="tc">正在開啟鏡頭…</div></div>
 <button class="big" id="tutGo">▶ 開始練習</button><div id="tutWave" style="display:contents"><div class="tAlt">也可以按<b>空白鍵</b>，或對鏡頭<b>揮揮手 3 秒</b></div><div class="waveBox"><div class="waveBar"><div class="waveFill"></div></div><div class="waveLbl">👋 揮手進度</div></div></div><button class="big" id="tutSkip" style="background:#4fc3f7;font-size:17px;padding:10px 20px">跳過練習（沿用上次的調整）</button><button class="lnk" id="tutBack">← 回到首頁</button></div>

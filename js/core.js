@@ -8,7 +8,14 @@ const BEAT7_EMBED=[17.87, 23.86, 29.86, 35.86, 41.85, 47.85, 53.84, 59.84, 65.84
 const BEAT7_SYNTH=Array.from({length:20},(_,k)=>4.2*(k+1)); // 備用合成音樂：100 BPM
 let AC,buf=null,chartKind='synth',t0=0,playing=false,chart=[],judged=[],score=0,combo=0,maxCombo=0,cnt={P:0,G:0,M:0},rec=false,recList=[],file=null;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone：靜音開關打開時，節拍器和音樂照樣出聲
-const GAIN=()=>{const g=AC.createGain();g.connect(AC.destination);return g};
+/* 音量：音樂、節拍器、音效三條各自的總音量（0～1，滑桿的百分比），存在 moleVol。
+   每個 AudioContext 各建一組總音量節點；回首頁時 AC 會被關掉重建，所以要跟著 AC 重新建立 */
+const VOL={music:1,metro:1,sfx:1};
+try{const v=JSON.parse(localStorage.getItem('moleVol')||'{}');for(const k in VOL)if(isFinite(v[k])&&v[k]>=0&&v[k]<=1)VOL[k]=+v[k]}catch(e){}
+const volGain=v=>v*v; // 耳朵對音量的感覺接近對數，用平方讓滑桿中段的變化比較平均
+let busAC=null,BUS={};
+function bus(k){if(busAC!==AC){busAC=AC;BUS={}}if(!BUS[k]){const g=AC.createGain();g.gain.value=volGain(VOL[k]);g.connect(AC.destination);BUS[k]=g}return BUS[k]}
+const GAIN=(k='sfx')=>{const g=AC.createGain();g.connect(bus(k));return g};
 const ensureAC=()=>{if(!AC||AC.state==='closed')AC=new (window.AudioContext||window.webkitAudioContext)();return AC};
 const chartKey=()=>chartKind==='embed'?'embed:porch80x8':chartKind==='custom'?'c:'+(file?file.name+file.size:'mole'):'synth';
 const defChart=()=>(chartKind==='embed'?BEAT7_EMBED:chartKind==='custom'?BEAT7_SPEC:BEAT7_SYNTH).slice();
