@@ -17,6 +17,9 @@ document.querySelectorAll('.spb').forEach(b=>b.onclick=()=>setRate(b.dataset.s))
    每拍依校正後誤差連續給分，0 毫秒 = 100 分、約 150 毫秒 = 50 分，沒動作 = 0 分，取全部拍的平均（0–100）。 */
 const SIG=.127,ptsOf=e=>e==null?0:Math.round(100*Math.exp(-e*e/(2*SIG*SIG)));
 const TUT_N=12,TUT_WARM=2; // 練習關：12 組（前 2 組暖身不計），約 55 秒
+/* 進階練習：一次學兩個動作太難，先只練「8 握拳」TUT_FO 組，空一組（節拍器照常）讓畫面提示「4 翻掌、8 握拳」，之後才加入翻掌 */
+const TUT_FO=4;
+const tutChart=()=>Array.from({length:TUT_N},(_,m)=>.5+(8*(m+(adv()&&m>=TUT_FO?1:0))+7)*BEAT_P);
 let tut=false,recs=[],extras=[],tutRecs=[],tutExtras=[],sess=null,calOff=0,hasCal=false;
 try{const v=localStorage.getItem('moleLat');if(v!==null&&isFinite(+v)){calOff=+v;hasCal=true}}catch(e){}
 const median=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
@@ -30,7 +33,8 @@ const adv=()=>mode==='adv';
 const RULES={basic:'跟著節拍數 1～8，<b style="color:#d9531a">第 8 拍「噠」</b>時握拳抓鼠！<br>先練習一次，再跟著音樂玩',adv:'<b style="color:#3a8fd9">第 4 拍「噠」翻手掌</b>，<b style="color:#d9531a">第 8 拍「噠」握拳</b>！<br>先練習一次，再跟著音樂玩'};
 function setMode(m){mode=m;try{localStorage.setItem('moleMode',m)}catch(e){}document.querySelectorAll('.mdb').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('rules').innerHTML=RULES[m]}
 const uAt=i=>(tut||chartKind==='embed')?BEAT_P:(chart.length>1?(i>0?chart[i]-chart[i-1]:chart[1]-chart[0]):4.2)/8;
-function makeFlips(){flips=adv()?chart.map((t,i)=>t-4*uAt(i)):[];fjudged=flips.map(()=>false)}
+function makeFlips(){flips=adv()?chart.map((t,i)=>tut&&i<TUT_FO?NaN:t-4*uAt(i)):[];fjudged=flips.map(t=>isNaN(t))} // 練習關前幾組只握拳：沒有翻掌拍（NaN，並標成已判定）
+const flipShown=()=>adv()&&!(tut&&playing&&chart.length>TUT_FO&&songTime()<=chart[TUT_FO-1]+.3); // 進階練習只握拳的那幾組，輪軸上先不標「翻掌」，免得混淆
 setMode(mode);document.querySelectorAll('.mdb').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 function tutOff(kind){const v=tutRecs.filter(r=>r.raw!=null&&(r.kind||'握拳')===kind).map(r=>r.raw);return v.length>=2?median(v):kind==='翻掌'&&calOffFlip!=null?calOffFlip:hasCal?calOff:0} // 練習中邊做邊調整
 const curOff=(kind='握拳')=>tut?tutOff(kind):kind==='翻掌'&&calOffFlip!=null?calOffFlip:calOff;

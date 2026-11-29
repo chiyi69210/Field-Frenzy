@@ -136,7 +136,7 @@ function drawNums(c,g,j,n){
    if(dq>0){c.globalAlpha=(1-rp)*.95;circ(c,0,0,26+46*rp,null,`rgb(${col})`,7*(1-rp)+1)}if(dq>1){c.globalAlpha=(1-rp)*.5;circ(c,0,0,26+70*rp,null,`rgb(${col})`,3*(1-rp)+.5)}c.globalAlpha=1}
   c.scale(k,k);
   if(i===N){starPath(c,0,0,33,16);c.fillStyle=on?'#ffd23f':'#ff4b3e';c.fill();c.lineWidth=3.5;c.strokeStyle='#fff3d6';c.stroke();c.fillStyle=on?'#7a2418':'#fff';c.font='800 26px Fredoka,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(N,0,2)}
-  else if(i===4&&adv()){circ(c,0,0,22,on?'#bfe8ff':'#2f7fd0',on?'#3a8fd9':'#d8f0ff',3.5);c.fillStyle=on?'#123a66':'#fff';c.font='800 27px Fredoka,"Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i,0,1);
+  else if(i===4&&flipShown()){circ(c,0,0,22,on?'#bfe8ff':'#2f7fd0',on?'#3a8fd9':'#d8f0ff',3.5);c.fillStyle=on?'#123a66':'#fff';c.font='800 27px Fredoka,"Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i,0,1);
    c.font='900 14px "Noto Sans TC",sans-serif';c.lineWidth=4;c.strokeStyle='#123a66';c.strokeText('翻掌',0,-34);c.fillStyle='#bfe8ff';c.fillText('翻掌',0,-34)}
   else{circ(c,0,0,22,on?'#fff3d6':'rgba(38,38,46,.88)',on?'#f39c1f':'rgba(255,255,255,.4)',3.5);c.fillStyle=on?'#5a3a1c':'#f3f3f3';c.font='800 27px Fredoka,"Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i,0,1)}
   c.restore()}}
@@ -188,7 +188,9 @@ function renderWorld(c,W,H,d,o){
  if(fa>0){if(fx.vig){const gr=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,`rgba(${fx.flashC},0)`);gr.addColorStop(1,`rgba(${fx.flashC},${fx.flashA*fa})`);c.fillStyle=gr}else c.fillStyle=`rgba(${fx.flashC},${fx.flashA*fa*fa})`;c.fillRect(0,0,W,H)}
  const pp=1+.3*Math.exp(-(n-fx.popT)*9);c.save();c.translate(67,23);c.scale(pp,pp);c.translate(-67,-23);
  pill(c,8,8,118,30,tut?'練習 '+Math.min(TUT_N,judged.filter(Boolean).length)+'/'+TUT_N:'節拍分 '+score);c.restore();
- if(tut&&playing&&o.ts>=0){const nj=judged.filter(Boolean).length;bigText(c,nj<TUT_WARM?'先聽聽看節奏':adv()?'第 4 拍翻掌、第 8 拍握拳！':'第 8 拍「噠」→ 握拳！',W/2,62,21,'#fff','#ffe9a8',1,1)}{const cp=1+.35*Math.exp(-(n-fx.cbT)*9);c.save();c.translate(W-67,23);c.scale(cp,cp);c.translate(-(W-67),-23);pill(c,W-126,8,118,30,'COMBO '+combo,combo>=5?'#d9531a':null);c.restore()}
+ if(tut&&playing&&o.ts>=0){const nj=judged.filter(Boolean).length,fOn=adv()?flips[TUT_FO]:NaN,gap=o.ts>chart[TUT_FO-1]+.3&&o.ts<fOn+.3; // 進階：先只握拳，空拍那組顯示大提示
+  if(gap){const a=.8+.2*Math.sin(o.n*5);bigText(c,'接下來加入翻掌！',W/2,H*.17,30,'#fff','#ffe9a8',a,1);bigText(c,'4 的時候翻掌',W/2,H*.17+44,26,'#d6efff','#3a8fd9',1,1);bigText(c,'8 的時候握拳',W/2,H*.17+82,26,'#ffe1c8','#d9531a',1,1)}
+  else bigText(c,nj<TUT_WARM?'先聽聽看節奏':adv()&&o.ts>=fOn-.3?'第 4 拍翻掌、第 8 拍握拳！':'第 8 拍「噠」→ 握拳！',W/2,62,21,'#fff','#ffe9a8',1,1)}{const cp=1+.35*Math.exp(-(n-fx.cbT)*9);c.save();c.translate(W-67,23);c.scale(cp,cp);c.translate(-(W-67),-23);pill(c,W-126,8,118,30,'COMBO '+combo,combo>=5?'#d9531a':null);c.restore()}
  if(playing&&o.ts<0)bigText(c,'READY',W/2,H*.2,54,'#fff','#ffe9a8',1,1);
  else if(playing&&inIntro)bigText(c,'♪ 前奏 ♪',W/2,H*.2,44,'#fff','#ffe9a8',.75+.25*Math.sin(o.n*4),1);
  floats=floats.filter(f=>n-f.t<.9);

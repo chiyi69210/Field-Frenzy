@@ -12,7 +12,7 @@ setInterval(()=>{const fail=camFail(),nh=document.body.classList.contains('endsh
  if(wv.acc&&performance.now()-wv.lastT>WAVE_LOST)waveReset()},300);
 async function openTutorial(){
  bgmStop();waveReset();
- $('tutTx').innerHTML='① 仔細聽節拍器：<br>　<b>滴、滴、滴、噠、滴、滴、滴、噠</b><br>'+(adv()?'② 第 4 拍的「噠」：<b style="color:#3a8fd9">把手掌翻面</b><br>③ 第 8 拍的「噠」：<b style="color:#d9531a">握拳一次</b><br>④ 練習約 1 分鐘，不會放音樂':'② 數到<b style="color:#d9531a">第 8 拍的「噠」</b>時，<b>握拳一次</b><br>③ 練習約 1 分鐘，不會放音樂');
+ $('tutTx').innerHTML='① 仔細聽節拍器：<br>　<b>滴、滴、滴、噠、滴、滴、滴、噠</b><br>'+(adv()?'② 先練習：第 8 拍的「噠」<b style="color:#d9531a">握拳一次</b><br>③ 畫面提示後，再加入：<br>　第 4 拍的「噠」<b style="color:#3a8fd9">把手掌翻面</b><br>④ 練習約 1 分鐘，不會放音樂':'② 數到<b style="color:#d9531a">第 8 拍的「噠」</b>時，<b>握拳一次</b><br>③ 練習約 1 分鐘，不會放音樂');
  ensureAC();await AC.resume();
  if(!window._camTried){window._camTried=1;startCamera()}
  $('startOv').classList.add('hide');$('tutOv').classList.remove('hide');$('tutSkip').style.display=hasCal?'':'none';
@@ -27,7 +27,7 @@ async function startTutorial(){
  if(playing)return;waveReset();
  ['tutOv','tutDoneOv','startOv','endOv'].forEach(id=>$(id).classList.add('hide'));
  ensureAC();await AC.resume();
- tut=true;tutRecs=[];tutExtras=[];chart=Array.from({length:TUT_N},(_,m)=>.5+(8*m+7)*BEAT_P);resetRun();songDur=chart[chart.length-1]+3;
+ tut=true;tutRecs=[];tutExtras=[];chart=tutChart();resetRun();songDur=chart[chart.length-1]+3;
  t0=AC.currentTime+1.5;buildClicks();playing=true;paused=false;document.body.classList.add('playing');
 }
 function finishTutorial(){
