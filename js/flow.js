@@ -7,13 +7,13 @@ let camChk=null,tdShownAt=0,tfShownAt=0;
 const camFail=()=>$('camMsg').style.display!=='none'&&/無法/.test($('camMsg').textContent);
 const tdPrimary=()=>$('tdAgain').classList.contains('primary')?$('tdAgain'):$('tdGo');
 setInterval(()=>{const fail=camFail(),nh=document.body.classList.contains('endshow')?2:1;if(HD&&HD._nh!==nh){try{HD.setOptions({maxNumHands:nh});HD._nh=nh}catch(e){}}document.body.classList.toggle('camok',!!window._camTried&&!fail&&$('camMsg').style.display==='none');
- document.querySelectorAll('.waveBox').forEach(e=>e.style.display=fail?'none':'');
- $('tutL2').textContent=fail?'按「開始練習」開始吧！':'揮手三秒開始練習吧！'; // 鏡頭不能用就無法揮手，改提示按按鈕
- $('tfL2').textContent=fail?'按「繼續練習」繼續吧！':'揮手三秒繼續練習吧！';
- document.querySelectorAll('.tAlt:not(#tutAlt):not(#tfAlt)').forEach(e=>e.innerHTML=fail?'也可以按<b>空白鍵</b>':'也可以按<b>空白鍵</b>，或對鏡頭<b>揮揮手 3 秒</b>');
- if(wv.acc&&performance.now()-wv.lastT>WAVE_LOST)waveReset()},300);
+ document.querySelectorAll('.thumbBox').forEach(e=>e.style.display=fail?'none':'');
+ $('tutL2').textContent=fail?'按「開始練習」開始吧！':'比讚三秒開始練習吧！'; // 鏡頭不能用就無法比讚，改提示按按鈕
+ $('tfL2').textContent=fail?'按「繼續練習」繼續吧！':'比讚三秒繼續練習吧！';
+ document.querySelectorAll('.tAlt:not(#tutAlt):not(#tfAlt)').forEach(e=>e.innerHTML=fail?'也可以按<b>空白鍵</b>':'也可以按<b>空白鍵</b>，或對鏡頭<b>比讚 3 秒</b>');
+ if(th.acc&&performance.now()-th.lastT>THUMB_GRACE)thumbReset()},300); // 辨識停住（例如鏡頭卡住）時進度不要停在半路
 async function openTutorial(){
- bgmStop();waveReset();
+ bgmStop();thumbReset();
  ensureAC();await AC.resume();
  if(!window._camTried){window._camTried=1;startCamera()}
  $('startOv').classList.add('hide');$('tutOv').classList.remove('hide');$('tutSkip').style.display=hasCal?'':'none';
@@ -25,7 +25,7 @@ async function openTutorial(){
   else{el.className='tc ok';el.textContent='✅ 看到你的手了！試著握拳、再張開'}},300);
 }
 async function startTutorial(){
- if(playing)return;waveReset();
+ if(playing)return;thumbReset();
  ['tutOv','tutFlipOv','tutDoneOv','startOv','endOv'].forEach(id=>$(id).classList.add('hide'));
  ensureAC();await AC.resume();
  tut=true;tutRecs=[];tutExtras=[];tutPh=adv()?1:0;tutBase=0;runTutPart();
@@ -34,10 +34,10 @@ function runTutPart(){chart=tutChart();resetRun();songDur=chart[chart.length-1]+
 /* 進階第 1 段（只握拳）練完：先停下來，顯示翻掌說明，玩家準備好再開始第 2 段 */
 function showFlipIntro(){
  playing=false;document.body.classList.remove('playing');tutBase=TUT_FO;
- tfShownAt=now();waveReset();$('tutFlipOv').classList.remove('hide');
+ tfShownAt=now();thumbReset();$('tutFlipOv').classList.remove('hide');
 }
 async function continueTutorial(){
- if(playing||$('tutFlipOv').classList.contains('hide'))return;waveReset();$('tutFlipOv').classList.add('hide');
+ if(playing||$('tutFlipOv').classList.contains('hide'))return;thumbReset();$('tutFlipOv').classList.add('hide');
  ensureAC();await AC.resume();tutPh=2;runTutPart();
 }
 $('tfGo').onclick=continueTutorial;$('tfBack').onclick=()=>{tut=false;goHome()};
@@ -57,13 +57,13 @@ function finishTutorial(){
  $('tdGo').textContent=ok?'▶ 開始遊戲':'直接開始遊戲';$('tdGo').style.cssText=ok?'':'background:#4fc3f7;font-size:18px;padding:10px 24px';
  $('tdAgain').textContent=ok?'再練一次':'▶ 再練一次';$('tdAgain').style.cssText=ok?'background:#8bd;font-size:18px;padding:10px 24px':'';
  const pri=ok?$('tdGo'):$('tdAgain');$('tdGo').classList.toggle('primary',ok);$('tdAgain').classList.toggle('primary',!ok);
- pri.parentNode.insertBefore(pri,$('tdT').parentNode.nextSibling);pri.insertAdjacentElement('afterend',$('tdWave'));
- tdShownAt=now();waveReset();
+ pri.parentNode.insertBefore(pri,$('tdT').parentNode.nextSibling);pri.insertAdjacentElement('afterend',$('tdThumb'));
+ tdShownAt=now();thumbReset();
  tut=false;$('tutDoneOv').classList.remove('hide');
 }
 $('tutGo').onclick=startTutorial;$('tutSkip').onclick=start;$('tdGo').onclick=start;$('tdAgain').onclick=startTutorial;
 $('tutBack').onclick=()=>{$('tutOv').classList.add('hide');$('startOv').classList.remove('hide');bgmPlay()};
-/* 載入音樂（下載＋解碼）在手機上要 1～2 秒，這段時間畫面還沒換，玩家再點一次、按空白鍵或揮手還沒停，
+/* 載入音樂（下載＋解碼）在手機上要 1～2 秒，這段時間畫面還沒換，玩家再點一次、按空白鍵或比讚還沒放下，
    都會再呼叫 start()，結果同時播兩份音樂。所以載入中不接受第二次開始。 */
 let starting=false;
 async function start(){

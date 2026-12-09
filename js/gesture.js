@@ -1,4 +1,4 @@
-/* gesture.js — 模組 1：鏡頭與 MediaPipe 手勢辨識（握拳／張開／翻掌、揮手、比讚）
+/* gesture.js — 模組 1：鏡頭與 MediaPipe 手勢辨識（握拳／張開／翻掌、比讚開始、結算比讚與揮手）
    注意：所有 js 檔都是一般 <script>（非 module），共用同一個全域範圍，載入順序見 index.html，不可任意調換。 */
 /* ===== 模組 1：手勢辨識（掌心向心收縮率） ===== */
 /* 閾值改為「相對於你張開手時的 R」：自動取最近 5 秒的高值當作張開基準，也可按「校準」手動量測 */
@@ -20,8 +20,16 @@ function jang(a,b,c){const u=[b.x-a.x,b.y-a.y,b.z-a.z],v=[c.x-b.x,c.y-b.y,c.z-b.
 function fingerFlex(P){return FCH.map((ch,f)=>{let s=0;for(let k=f===0?2:1;k<ch.length-1;k++)s+=jang(P[ch[k-1]],P[ch[k]],P[ch[k+1]]);return s})}
 /* 結算畫面比讚：每隻手各自判斷（最多兩隻手），比出讚維持 0.2 秒就冒出一個「讚」，一直比著每 0.7 秒再冒一個 */
 const thumbSt={};
-function thumbsUpOf(L,W,a){const w=L[0],t=L[4],mc=L[2],hs=Math.hypot((L[9].x-w.x)*a,L[9].y-w.y)||1e-6,FX=fingerFlex(W&&W.length===21?W:L.map(p=>({x:p.x*a,y:p.y,z:(p.z||0)*a})));
- return (mc.y-t.y)/hs>.35&&Math.abs((t.x-mc.x)*a)<Math.abs(t.y-mc.y)*1.4&&[5,6,8,12,16,20].every(i=>L[i].y>t.y+.01)&&[1,2,3,4].filter(i=>FX[i]>95).length>=3} // 拇指朝上且在最上面、其他手指至少三根彎起
+/* 比讚判斷（開始練習／開始遊戲、結算畫面共用）。
+   手機、平板上 MediaPipe 的 3D 關節常不準（比讚時手是側面朝鏡頭，更容易算錯），所以每根手指
+   「3D 彎曲角度夠大」或「2D 指尖縮回到比第二指節更靠近手腕」任一成立就算彎起；距離都用手掌大小的比例，手離鏡頭遠近都適用 */
+function thumbsUpOf(L,W,a){
+ const P=L.map(p=>({x:p.x*a,y:p.y})),d=(i,j)=>Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y),hs=d(0,9)||1e-6,t=P[4];
+ const FX=fingerFlex(W&&W.length===21?W:L.map(p=>({x:p.x*a,y:p.y,z:(p.z||0)*a})));
+ const up=(P[2].y-t.y)/hs>.3&&Math.abs(t.x-P[2].x)<Math.abs(t.y-P[2].y)*1.5&&t.y<P[3].y; // 拇指往上伸直（可以斜一點）
+ const top=[5,6,7,8,12,16,20].every(i=>P[i].y>t.y+hs*.08); // 拇指尖在其他手指上面
+ const curled=[[8,6],[12,10],[16,14],[20,18]].filter(([tip,pip],k)=>FX[k+1]>90||d(tip,0)<d(pip,0)*1.05).length;
+ return up&&top&&curled>=3} // 其他手指至少三根彎起（排除張開手掌）
 function checkThumbs(res){
  if(!document.body.classList.contains('endshow'))return;const hs=res.multiHandLandmarks||[],nw=performance.now(),a=($('cam').videoWidth||4)/($('cam').videoHeight||3),seen={};
  hs.forEach((L,i)=>{let key=(res.multiHandedness&&res.multiHandedness[i]&&res.multiHandedness[i].label)||'h';if(seen[key])key+=i;seen[key]=1;
@@ -30,6 +38,7 @@ function checkThumbs(res){
  for(const k in thumbSt)if(!seen[k])thumbSt[k].t0=0}
 function onHands(res){
  checkThumbs(res);
+ {const nw=performance.now();thumbFeed(!!thumbOv()&&(res.multiHandLandmarks||[]).some((H,i)=>thumbsUpOf(H,res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[i],($('cam').videoWidth||4)/($('cam').videoHeight||3))),nw)}
  const L=res.multiHandLandmarks&&res.multiHandLandmarks[0],g=$('gstate');
  if(!L){gs='NONE';palmSide=0;fistPend=null;frameWarn='';setG('未偵測到手');waveFeed(null,null,performance.now());return}
  const a=($('cam').videoWidth||4)/($('cam').videoHeight||3),w=L[0],m=L[9];
@@ -65,20 +74,31 @@ function onHands(res){
  if(frameWarn)setG('⚠️ '+frameWarn,'warn');else setG(gs==='CLOSED'?'✊ 握拳':gs==='OPEN'?'🖐 張開':'請張開手掌',gs==='CLOSED'?'closed':gs==='OPEN'?'open':'');
 }
 $('calBtn').onclick=()=>{cal=[];calUntil=performance.now()+2000;calF=null};
-/* 揮手開始：在練習說明或練習完成畫面對鏡頭揮手（左右或上下都可以），連續 3 秒才觸發。
-   防手抖：手的位置先經過低通濾波（約 2 Hz，手抖多在 4～12 Hz，會被大幅削弱），
-   每次換方向還要移動畫面的 3% 以上、且距離上次換方向 0.18 秒以上；手停下來進度就停住，超過 1.5 秒沒有換方向或手離開畫面 0.6 秒就歸零 */
-const WAVE_NEED=3000,WAVE_AMP=.03,WAVE_FC=2,WAVE_GAP=1500,WAVE_HOLD=500,WAVE_LOST=600;
-let wv={acc:0,lastT:0,lost:0,lastRev:0,start:0,ax:[]};
+/* 比讚開始：在練習說明、翻掌說明、練習完成畫面對鏡頭比讚，維持 3 秒就開始。
+   原本是揮手 3 秒，但手機／平板的鏡頭幀率低，手一動影像就模糊、辨識跟丟，常常失靈；比讚是靜止不動的手勢，穩定很多。
+   辨識偶爾會漏掉幾幀，所以 0.6 秒內短暫沒認到只暫停進度、不歸零；每幀最多算 0.25 秒，幀率低的裝置也一樣是約 3 秒 */
+const THUMB_NEED=3000,THUMB_GRACE=600;
+let th={acc:0,lastT:0,okT:0};
+function thumbOv(){return !$('tutOv').classList.contains('hide')?'tutOv':!$('tutFlipOv').classList.contains('hide')&&now()-tfShownAt>1?'tutFlipOv':!$('tutDoneOv').classList.contains('hide')&&now()-tdShownAt>1?'tutDoneOv':null}
+function thumbGo(){const o=thumbOv();thumbReset();if(o==='tutOv')startTutorial();else if(o==='tutFlipOv')continueTutorial();else if(o==='tutDoneOv')tdPrimary().click()}
+function thumbReset(){th.acc=0;th.okT=0;thumbUI()}
+function thumbUI(){document.querySelectorAll('.thumbFill').forEach(e=>e.style.width=Math.min(100,th.acc/THUMB_NEED*100)+'%');
+ document.querySelectorAll('.thumbLbl').forEach(e=>e.textContent=th.acc>0?`👍 繼續比讚… ${Math.max(0,(THUMB_NEED-th.acc)/1000).toFixed(1)} 秒`:'👍 比讚進度')}
+function thumbFeed(ok,t){
+ const dt=th.lastT?Math.min(250,t-th.lastT):0;th.lastT=t;
+ if(!thumbOv()){if(th.acc||th.okT)thumbReset();return}
+ if(ok){if(th.okT)th.acc+=dt;th.okT=t}
+ else if(th.okT&&t-th.okT>THUMB_GRACE){thumbReset();return}
+ thumbUI();if(th.acc>=THUMB_NEED)thumbGo();
+}
+/* 結算畫面揮手撒彩帶：手的位置先經過低通濾波（約 2 Hz，濾掉 4～12 Hz 的手抖），
+   每次換方向要移動畫面的 3% 以上、且距離上次換方向 0.18 秒以上；手離開畫面 0.6 秒就歸零 */
+const WAVE_AMP=.03,WAVE_FC=2,WAVE_GAP=1500,WAVE_LOST=600;
+let wv={lastT:0,lost:0,lastRev:0,start:0,ax:[]};
 const waveAxis=()=>({f1:null,f2:null,dir:0,ext:null,mn:null,mx:null,lastRev:0});
-function waveOv(){return !$('tutOv').classList.contains('hide')?'tutOv':!$('tutFlipOv').classList.contains('hide')&&now()-tfShownAt>1?'tutFlipOv':!$('tutDoneOv').classList.contains('hide')&&now()-tdShownAt>1?'tutDoneOv':null}
-function waveGo(){const o=waveOv();waveReset();if(o==='tutOv')startTutorial();else if(o==='tutFlipOv')continueTutorial();else if(o==='tutDoneOv')tdPrimary().click()}
-function waveReset(){wv.acc=0;wv.lastRev=0;wv.start=0;wv.ax=[waveAxis(),waveAxis()];waveUI()}
-function waveUI(){document.querySelectorAll('.waveFill').forEach(e=>e.style.width=Math.min(100,wv.acc/WAVE_NEED*100)+'%');
- document.querySelectorAll('.waveLbl').forEach(e=>e.textContent=wv.acc>0?`👋 繼續揮手… ${Math.max(0,(WAVE_NEED-wv.acc)/1000).toFixed(1)} 秒`:'👋 揮手進度')}
+function waveReset(){wv.lastRev=0;wv.start=0;wv.ax=[waveAxis(),waveAxis()]}
 function waveFeed(x,y,t){
- const endMode=document.body.classList.contains('endshow');
- if(!waveOv()&&!endMode){if(wv.acc||wv.lastRev)waveReset();wv.lastT=t;return}
+ if(!document.body.classList.contains('endshow')){if(wv.lastRev)waveReset();wv.lastT=t;return}
  const dt=wv.lastT?Math.min(150,t-wv.lastT):33;wv.lastT=t;
  if(x==null){if(!wv.lost)wv.lost=t;else if(t-wv.lost>WAVE_LOST)waveReset();return}
  wv.lost=0;if(wv.ax.length<2)wv.ax=[waveAxis(),waveAxis()];
@@ -88,11 +108,8 @@ function waveFeed(x,y,t){
   A.f1+=(v-A.f1)*k;A.f2+=(A.f1-A.f2)*k;const X=A.f2;
   if(A.dir===0){A.mn=Math.min(A.mn,X);A.mx=Math.max(A.mx,X);if(A.mx-A.mn>WAVE_AMP){A.dir=X>=(A.mn+A.mx)/2?1:-1;A.ext=X}}
   else if((X-A.ext)*A.dir>0)A.ext=X; // 同方向繼續移動：更新最遠點
-  else if(Math.abs(X-A.ext)>WAVE_AMP&&t-A.lastRev>180){A.dir=-A.dir;A.ext=X;A.lastRev=t;if(!wv.start||t-wv.lastRev>WAVE_GAP){wv.start=t;wv.streak=0}wv.streak=(wv.streak||0)+1;wv.lastRev=t}});
- if(endMode){if(wv.streak>=2&&t-wv.lastRev<800)endWaveT=performance.now();return} // 往回超過門檻：換方向一次
- // 進度＝這一串揮手從第一次換方向起算的時間，但最多只算到最近一次換方向後 0.5 秒：手停下來進度就不再增加
- if(wv.lastRev&&t-wv.lastRev<WAVE_GAP)wv.acc=Math.min(t,wv.lastRev+WAVE_HOLD)-wv.start;else if(wv.lastRev){wv.acc=0;wv.lastRev=0;wv.start=0}
- waveUI();if(wv.acc>=WAVE_NEED)waveGo();
+  else if(Math.abs(X-A.ext)>WAVE_AMP&&t-A.lastRev>180){A.dir=-A.dir;A.ext=X;A.lastRev=t;if(!wv.start||t-wv.lastRev>WAVE_GAP){wv.start=t;wv.streak=0}wv.streak=(wv.streak||0)+1;wv.lastRev=t}}); // 往回超過門檻：換方向一次
+ if(wv.streak>=2&&t-wv.lastRev<800)endWaveT=performance.now(); // 揮手中：撒彩帶
 }
 /* 鏡頭管線：自己控制取幀，並有「看門狗」— 偵測結果停滯超過 2.5 秒就自動重建 MediaPipe */
 let HD=null,busy=false,lastRes=0,lastRebuild=0,sentAC=null;
