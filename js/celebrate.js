@@ -55,7 +55,7 @@ function confLoop(){
 function finish(){
  playing=false;document.body.classList.remove('playing');score=stats(recs,extras).score;
  ending=now();endCk=Math.max(0,songTime());document.body.classList.add('ended');
- resultCv=makeResultCanvas();$('endImg').src=resultCv.toDataURL('image/png');confStart();
+ resultCv=makeResultCanvas();$('endImg').src=resultCv.toDataURL('image/png');prepResultFile();confStart();
  clearTimeout(endTimer);$('endOv').classList.remove('show');
  endTimer=setTimeout(()=>{$('endOv').classList.remove('hide');endTimer=setTimeout(()=>{$('endOv').classList.add('show');$('confCv').style.zIndex=19;document.body.classList.add('endshow')},30)},2000); // 先看「謝謝你一起玩」約 2 秒，再淡入成績圖
 }

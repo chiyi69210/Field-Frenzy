@@ -89,5 +89,21 @@ async function exportReport(){
  }catch(e){const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   dl(new Blob(['﻿'+[...sum,[],...det,[],...ext].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),base+'.csv')}
 }
-$('imgBtn').onclick=()=>(resultCv||makeResultCanvas()).toBlob(b=>dl(b,`田園大追捕_成績_${stamp()}.png`),'image/png');$('xlsBtn').onclick=exportReport;
+/* 成績圖存檔：手機上「下載」會存到「檔案」，長輩不容易找到。網頁不能直接寫進「照片」，
+   所以手機改用分享選單（iPhone 選「儲存影像」就進照片；Android 可選 Google 相簿）。
+   iPhone 規定分享必須在點擊當下立刻呼叫，不能先等 toBlob，所以結算時就先把圖檔準備好（prepResultFile）。
+   LINE 等內建瀏覽器不支援分享檔案：改成全螢幕顯示成績圖，請玩家長按圖片存到照片。電腦維持直接下載。 */
+const isPhone=()=>matchMedia('(pointer:coarse)').matches;
+const imgName=()=>`田園大追捕_成績_${stamp()}.png`;
+let resultFile=null;
+function prepResultFile(){resultFile=null;const cv=resultCv;if(cv)cv.toBlob(b=>{if(b&&cv===resultCv)resultFile=new File([b],imgName(),{type:'image/png'})},'image/png')}
+const canShareImg=f=>{try{return !!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
+function showSaveOv(){$('saveImg').src=(resultCv||makeResultCanvas()).toDataURL('image/png');$('saveOv').classList.remove('hide')}
+$('saveClose').onclick=()=>$('saveOv').classList.add('hide');
+if(isPhone())$('imgBtn').textContent='📷 存到照片';
+$('imgBtn').onclick=()=>{
+ if(!isPhone()){(resultCv||makeResultCanvas()).toBlob(b=>dl(b,imgName()),'image/png');return}
+ if(canShareImg(resultFile))navigator.share({files:[resultFile]}).catch(e=>{if(e&&e.name!=='AbortError')showSaveOv()}); // 玩家自己按取消（AbortError）就不再跳出別的畫面
+ else showSaveOv();
+};$('xlsBtn').onclick=exportReport;
 $('startBtn').onclick=openTutorial;
