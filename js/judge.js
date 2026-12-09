@@ -3,8 +3,11 @@
 /* ===== 模組 3：判定引擎 ===== */
 let farmer={sw:-9,fall:-9},mole={st:'dance',t:-9,i:0},floats=[];
 const now=()=>performance.now()/1000;
-/* 難度：判定寬容度（秒）。普通＝原設定；容易＝加大 */
-const DIFF={normal:{P:.09,G:.19},easy:{P:.22,G:.45}},JTXT={P:'完美！',G:'不錯！',M:'加油！'};let diff='normal';
+/* 難度：判定寬容度（秒），只決定畫面上的「完美／不錯／加油」，不影響節拍分（見 ptsOf）。
+   2026-12 放寬：普通 P .09→.12、G .19→.25（小幅）；容易 P .22→.32、G .45→.55（大幅，讓病人多得到正向回饋）。
+   G 要小於 action() 的 .6 秒吸附範圍，否則容易模式幾乎不會出現「加油」以外的落差判斷。
+   練習關也用同一組（依玩家選的難度）判定「剛好／早了／晚了」，見 result()。 */
+const DIFF={normal:{P:.12,G:.25},easy:{P:.32,G:.55}},JTXT={P:'完美！',G:'不錯！',M:'加油！'};let diff='normal';
 try{const d=localStorage.getItem('moleDiff');if(DIFF[d])diff=d}catch(e){}
 function setDiff(d){diff=d;try{localStorage.setItem('moleDiff',d)}catch(e){}document.querySelectorAll('.dfb').forEach(b=>b.classList.toggle('on',b.dataset.d===d))}
 document.querySelectorAll('.dfb').forEach(b=>b.onclick=()=>setDiff(b.dataset.d));setDiff(diff);
@@ -46,7 +49,7 @@ const curOff=(kind='握拳')=>tut?tutOff(kind):kind==='翻掌'&&calOffFlip!=null
 function updScore(){if(tut)return;const o=score;score=recs.length?Math.round(recs.reduce((a,r)=>a+r.pts,0)/recs.length):0;if(score!==o)fx.popT=now()}
 function result(k,whiff,e,kind){
  const n=now(),fl=kind==='翻掌';let txt=JTXT[k];
- if(tut)txt=e==null?(whiff?'還沒到喔':'沒偵測到'):Math.abs(e)<=.1?'剛好！':e<0?'早了一點':'晚了一點';
+ if(tut)txt=e==null?(whiff?'還沒到喔':'沒偵測到'):k==='P'?'剛好！':e<0?'早了一點':'晚了一點';
  if(k==='M'){combo=0;if(!whiff)cnt.M++;if(!fl){farmer.fall=n;mole={st:'run',t:n}}floats.push({s:txt,k:'M',t:n,sub:fl?'翻掌':null});bursts.push({k:'M',t:n});sfx('M');if(!whiff||tut)hitFx('M',MX,MY,fl)}
  else{combo++;maxCombo=Math.max(maxCombo,combo);cnt[k]++;if(!fl){farmer.sw=n;mole={st:k==='P'?'caught':'good',t:n}}
   floats.push({s:txt,k,t:n,cb:combo,sub:fl?'翻掌 🔄':null});bursts.push({k,t:n});sfx(k);hitFx(k,MX,MY,fl);fx.cbT=n}
