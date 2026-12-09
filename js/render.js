@@ -158,6 +158,19 @@ function drawParts(c,n){fx.parts=fx.parts.filter(p=>n-p.t<p.life);
   if(p.s==='star'){starPath(c,0,0,p.z*1.3,p.z*.55);c.fill()}else{c.scale(Math.cos(a*12+p.r),1);c.fillRect(-p.z,-p.z*.45,p.z*2,p.z*.9)}c.restore()}}
 const elastic=a=>a<.1?.3+a/.1*1.5:1+.8*Math.exp(-(a-.1)*8)*Math.cos((a-.1)*24);
 /* --- 整個世界：天空輪軸 → 地球輪軸 → 角色 → 特效 → HUD --- */
+/* 練習關：畫面中間的大字練習次數。放在角色後面、數拍圈圈上方；進階練習「加入翻掌」大提示出現時先藏起來，避免重疊 */
+let tutCnt={n:-1,t:-9}; // 練習次數增加時，數字彈一下
+function drawTutCount(c,W,H,o){
+ const nj=Math.min(TUT_N,judged.filter(Boolean).length),fOn=adv()?flips[TUT_FO]:NaN;if(nj!==tutCnt.n){tutCnt={n:nj,t:nj>0?o.n:-9}}
+ if(adv()&&o.ts>chart[TUT_FO-1]+.3&&o.ts<fOn+.3)return;
+ const g=geo(W,H,false),y=Math.max(H*.24,Math.min(H*.3,g.yt-g.Rp*.48)),sz=Math.min(110,W*.28),pp=1+.25*Math.exp(-(o.n-tutCnt.t)*9);
+ c.save();c.translate(W/2,y);c.scale(pp,pp);c.textBaseline='middle';c.lineJoin='round';
+ c.font=`800 ${sz}px Fredoka,"Noto Sans TC",sans-serif`;const a=String(nj),aw=c.measureText(a).width;
+ c.font=`800 ${sz*.45}px Fredoka,"Noto Sans TC",sans-serif`;const b=' / '+TUT_N,bw=c.measureText(b).width,x0=-(aw+bw)/2;
+ c.globalAlpha=floats.some(f=>o.n-f.t<.9)?.25:.9;c.textAlign='left'; // 評價文字（PERFECT 等）出現時先變淡，避免疊在一起看不清楚
+ c.font=`800 ${sz}px Fredoka,"Noto Sans TC",sans-serif`;c.lineWidth=sz*.12;c.strokeStyle='#fff';c.strokeText(a,x0,0);c.fillStyle='#e07a1f';c.fillText(a,x0,0);
+ c.font=`800 ${sz*.45}px Fredoka,"Noto Sans TC",sans-serif`;c.lineWidth=sz*.08;c.strokeText(b,x0+aw,sz*.18);c.fillStyle='#a8774a';c.fillText(b,x0+aw,sz*.18);
+ c.restore()}
 function renderWorld(c,W,H,d,o){
  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
  const live=o.hud&&playing&&o.j>0,pu=live?Math.exp(-beatPh*5):0,strong=o.j===4||o.j===8,shk=Math.max(0,1-(o.n-fx.shakeT)/.35);
@@ -165,7 +178,9 @@ function renderWorld(c,W,H,d,o){
  if(zoom!==1||sx||sy){c.translate(W/2+sx,H*.62+sy);c.scale(zoom,zoom);c.translate(-W/2,-H*.62)} // 每拍輕微「咚」一下，打擊時震動
  const hop=live?(strong?10:6)*pu:0;
  const g=geo(W,H,o.cover),ck=o.ck;TINT=K(TINTK,o.tm);
- drawSkyCached(c,g,o.tm,ck,o.sunTh,d);drawPlanet(c,g,ck*OMEGA);
+ const tutBg=tut&&!o.cover&&!o.ending; // 練習關：不畫會轉動的天空與地球，改用淺色純色背景，讓玩家專心聽節拍
+ if(tutBg){c.fillStyle='#fdf6e4';c.fillRect(0,0,W,H)}else{drawSkyCached(c,g,o.tm,ck,o.sunTh,d);drawPlanet(c,g,ck*OMEGA)}
+ if(tutBg&&o.hud&&playing&&o.ts>=0)drawTutCount(c,W,H,o); // 練習次數畫在角色後面，不會擋到數拍子的圈圈
  if(o.ending){drawFinale(c,g,W,o.n,o.n-ending);return}
  const u=W/390*(o.cover?1.08:1),Rc=g.Rp*.97,on=dx=>{const a=Math.asin(Math.max(-.95,Math.min(.95,dx/Rc)));return{x:g.px+Rc*Math.sin(a),y:g.py-Rc*Math.cos(a),a}};
  const fdx=o.fdx,F=on(fdx),Mo=on(fdx-o.gap),rc=ck*TAU/.55;
