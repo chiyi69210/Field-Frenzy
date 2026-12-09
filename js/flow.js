@@ -8,11 +8,12 @@ const camFail=()=>$('camMsg').style.display!=='none'&&/無法/.test($('camMsg').
 const tdPrimary=()=>$('tdAgain').classList.contains('primary')?$('tdAgain'):$('tdGo');
 setInterval(()=>{const fail=camFail(),nh=document.body.classList.contains('endshow')?2:1;if(HD&&HD._nh!==nh){try{HD.setOptions({maxNumHands:nh});HD._nh=nh}catch(e){}}document.body.classList.toggle('camok',!!window._camTried&&!fail&&$('camMsg').style.display==='none');
  document.querySelectorAll('.waveBox').forEach(e=>e.style.display=fail?'none':'');
- document.querySelectorAll('.tAlt').forEach(e=>e.innerHTML=fail?'也可以按<b>空白鍵</b>':'也可以按<b>空白鍵</b>，或對鏡頭<b>揮揮手 3 秒</b>');
+ $('tutL2').textContent=fail?'按「開始練習」開始吧！':'揮手三秒開始練習吧！'; // 鏡頭不能用就無法揮手，改提示按按鈕
+ document.querySelectorAll('.tAlt:not(#tutAlt)').forEach(e=>e.innerHTML=fail?'也可以按<b>空白鍵</b>':'也可以按<b>空白鍵</b>，或對鏡頭<b>揮揮手 3 秒</b>');
  if(wv.acc&&performance.now()-wv.lastT>WAVE_LOST)waveReset()},300);
 async function openTutorial(){
  bgmStop();waveReset();
- $('tutTx').innerHTML='① 仔細聽節拍器：<br>　<b>滴、滴、滴、噠、滴、滴、滴、噠</b><br>'+(adv()?'② 先練習：第 8 拍的「噠」<b style="color:#d9531a">握拳一次</b><br>③ 畫面提示後，再加入：<br>　第 4 拍的「噠」<b style="color:#3a8fd9">把手掌翻面</b><br>④ 練習約 1 分鐘，不會放音樂':'② 數到<b style="color:#d9531a">第 8 拍的「噠」</b>時，<b>握拳一次</b><br>③ 練習約 1 分鐘，不會放音樂');
+ $('tutTx').innerHTML=adv()?'第 8 拍「噠」時握拳，練習約 1 分鐘<br>練到一半會加入：第 4 拍翻掌':'第 8 拍「噠」時握拳，練習約 1 分鐘'; // 補充說明用小字，主要指示寫在上面兩行大字
  ensureAC();await AC.resume();
  if(!window._camTried){window._camTried=1;startCamera()}
  $('startOv').classList.add('hide');$('tutOv').classList.remove('hide');$('tutSkip').style.display=hasCal?'':'none';

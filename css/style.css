@@ -70,6 +70,8 @@ body.endshow #tiles,body.endshow #barRow{visibility:hidden}
 #tutOv,#tutDoneOv{top:30%}
 .tcard{background:rgba(255,243,214,.96);color:#5a3a1c;border:3px solid #7a4a22;border-radius:16px;padding:12px 16px;max-width:94%;box-sizing:border-box;text-align:left;box-shadow:0 4px 0 #7a4a22}
 .tt{font-size:24px;font-weight:900;color:#d9531a;text-align:center;margin-bottom:6px}.tx{font-size:17px;line-height:1.65;font-weight:700}
+/* 練習說明：只留兩句大字（做什麼、怎麼開始），其他補充用小字，長輩一眼就看得懂 */
+.tBig{font-size:min(28px,6.8vw);white-space:nowrap;font-weight:900;line-height:1.35;text-align:center;color:#5a3a1c}.tBig b{color:#d9531a;font-size:1.2em}.tBig.go{color:#256b1c;margin-top:6px}.tx.sm{font-size:14px;line-height:1.5;text-align:center;opacity:.75;margin-top:6px}
 .tc{margin-top:8px;font-size:16px;font-weight:700;padding:8px;border-radius:10px;background:#fff;text-align:center}.tc.ok{background:#d8f5cf;color:#256b1c}
 .tAlt{color:#fff3d6;font-size:16px;font-weight:700;text-align:center;margin-top:-4px}.tAlt b{color:#ffd23f}
 .waveBox{width:min(300px,84%);display:flex;flex-direction:column;align-items:center;gap:4px}
