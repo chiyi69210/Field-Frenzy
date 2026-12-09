@@ -67,15 +67,15 @@ body.endshow #tiles,body.endshow #barRow{visibility:hidden}
 #endBot{display:flex;flex-direction:column;align-items:center;gap:10px}#endBtns2{display:flex;gap:8px}
 .mini{background:#fff3d6;color:#5a3a1c;border:3px solid #7a4a22;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px;box-shadow:0 3px 0 #7a4a22}.mini:active{transform:translateY(2px);box-shadow:0 1px 0 #7a4a22}
 #endCard .st{color:#e8a10c;letter-spacing:.05em}#endCard small{font-size:12px;opacity:.75}
-#tutOv,#tutDoneOv{top:30%}
+#tutOv,#tutFlipOv,#tutDoneOv{top:30%}
 /* 練習說明、練習完成：遮罩改成和練習關一樣的淺色，文字改深色才看得清楚 */
-#tutOv,#tutDoneOv{background:rgba(253,246,228,.92)}
-#tutOv .tAlt,#tutDoneOv .tAlt,#tutOv .waveLbl,#tutDoneOv .waveLbl,#tutOv .lnk{color:#5a3a1c}#tutOv .tAlt b,#tutDoneOv .tAlt b{color:#d9531a}
-#tutOv .waveBar,#tutDoneOv .waveBar{border-color:#a8774a;background:rgba(122,74,34,.12)}
+#tutOv,#tutFlipOv,#tutDoneOv{background:rgba(253,246,228,.92)}
+#tutOv .tAlt,#tutFlipOv .tAlt,#tutDoneOv .tAlt,#tutOv .waveLbl,#tutFlipOv .waveLbl,#tutDoneOv .waveLbl,#tutOv .lnk,#tutFlipOv .lnk{color:#5a3a1c}#tutOv .tAlt b,#tutFlipOv .tAlt b,#tutDoneOv .tAlt b{color:#d9531a}
+#tutOv .waveBar,#tutFlipOv .waveBar,#tutDoneOv .waveBar{border-color:#a8774a;background:rgba(122,74,34,.12)}
 .tcard{background:rgba(255,243,214,.96);color:#5a3a1c;border:3px solid #7a4a22;border-radius:16px;padding:12px 16px;max-width:94%;box-sizing:border-box;text-align:left;box-shadow:0 4px 0 #7a4a22}
 .tt{font-size:24px;font-weight:900;color:#d9531a;text-align:center;margin-bottom:6px}.tx{font-size:17px;line-height:1.65;font-weight:700}
 /* 練習說明：只留兩句大字（做什麼、怎麼開始），長輩一眼就看得懂；進階的翻掌會在練習途中用畫面大字提示 */
-.tBig{font-size:min(28px,6.8vw);white-space:nowrap;font-weight:900;line-height:1.35;text-align:center;color:#5a3a1c}.tBig b{color:#d9531a;font-size:1.2em}.tBig.go{color:#256b1c;margin-top:6px}
+.tBig{font-size:min(28px,6.8vw);white-space:nowrap;font-weight:900;line-height:1.35;text-align:center;color:#5a3a1c}.tBig b{color:#d9531a;font-size:1.2em}.tBig b.fl{color:#3a8fd9}.tBig.go{color:#256b1c;margin-top:6px}
 .tc{margin-top:8px;font-size:16px;font-weight:700;padding:8px;border-radius:10px;background:#fff;text-align:center}.tc.ok{background:#d8f5cf;color:#256b1c}
 .tAlt{color:#fff3d6;font-size:16px;font-weight:700;text-align:center;margin-top:-4px}.tAlt b{color:#ffd23f}
 .waveBox{width:min(300px,84%);display:flex;flex-direction:column;align-items:center;gap:4px}

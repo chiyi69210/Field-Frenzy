@@ -17,15 +17,20 @@ document.querySelectorAll('.spb').forEach(b=>b.onclick=()=>setRate(b.dataset.s))
    每拍依校正後誤差連續給分，0 毫秒 = 100 分、約 150 毫秒 = 50 分，沒動作 = 0 分，取全部拍的平均（0–100）。 */
 const SIG=.127,ptsOf=e=>e==null?0:Math.round(100*Math.exp(-e*e/(2*SIG*SIG)));
 const TUT_N=12,TUT_WARM=2; // 練習關：12 組（前 2 組暖身不計），約 55 秒
-/* 進階練習：一次學兩個動作太難，先只練「8 握拳」TUT_FO 組，空一組（節拍器照常）讓畫面提示「4 翻掌、8 握拳」，之後才加入翻掌 */
+/* 進階練習：一次學兩個動作太難，分兩段。第 1 段只練「8 握拳」TUT_FO 組（含暖身）；
+   停下來顯示翻掌說明，第 2 段再練「4 翻掌、8 握拳」TUT_N−TUT_FO 組。兩段次數分開計，合計仍是 TUT_N 組。
+   tutPh：0＝基本練習（一段）、1＝進階第 1 段、2＝進階第 2 段；tutBase＝這一段之前已練的組數（紀錄的組號接續下去） */
 const TUT_FO=4;
-const tutChart=()=>Array.from({length:TUT_N},(_,m)=>.5+(8*(m+(adv()&&m>=TUT_FO?1:0))+7)*BEAT_P);
+let tutPh=0,tutBase=0;
+const tutLen=()=>tutPh===1?TUT_FO:tutPh===2?TUT_N-TUT_FO:TUT_N; // 這一段要練幾組
+const tutChart=()=>Array.from({length:tutLen()},(_,m)=>.5+(8*m+7)*BEAT_P);
 let tut=false,recs=[],extras=[],tutRecs=[],tutExtras=[],sess=null,calOff=0,hasCal=false;
 try{const v=localStorage.getItem('moleLat');if(v!==null&&isFinite(+v)){calOff=+v;hasCal=true}}catch(e){}
 const median=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const sdv=a=>{if(a.length<2)return null;const m=avg(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1))};
-const phaseOf=i=>tut?(i<TUT_WARM?'暖身':'練習'):'正式';
+const phaseOf=i=>tut?(tutBase+i<TUT_WARM?'暖身':'練習'):'正式';
+const grpNo=i=>(tut?tutBase:0)+i+1; // 紀錄上的組號：進階第 2 段接著第 1 段往下編
 /* 進階玩法：每組第 4 拍把手掌翻面（手心↔手背），第 8 拍照樣握拳，所以每隔一組會變成「手背朝鏡頭握拳」 */
 let mode='basic',flips=[],fjudged=[],calOffFlip=null;
 try{if(localStorage.getItem('moleMode')==='adv')mode='adv';const v=localStorage.getItem('moleLatFlip');if(v!==null&&isFinite(+v))calOffFlip=+v}catch(e){}
@@ -33,8 +38,8 @@ const adv=()=>mode==='adv';
 const RULES={basic:'跟著節拍數 1～8，<b style="color:#d9531a">第 8 拍「噠」</b>時握拳抓鼠！<br>先練習一次，再跟著音樂玩',adv:'<b style="color:#3a8fd9">第 4 拍「噠」翻手掌</b>，<b style="color:#d9531a">第 8 拍「噠」握拳</b>！<br>先練習一次，再跟著音樂玩'};
 function setMode(m){mode=m;try{localStorage.setItem('moleMode',m)}catch(e){}document.querySelectorAll('.mdb').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('rules').innerHTML=RULES[m]}
 const uAt=i=>(tut||chartKind==='embed')?BEAT_P:(chart.length>1?(i>0?chart[i]-chart[i-1]:chart[1]-chart[0]):4.2)/8;
-function makeFlips(){flips=adv()?chart.map((t,i)=>tut&&i<TUT_FO?NaN:t-4*uAt(i)):[];fjudged=flips.map(t=>isNaN(t))} // 練習關前幾組只握拳：沒有翻掌拍（NaN，並標成已判定）
-const flipShown=()=>adv()&&!(tut&&playing&&chart.length>TUT_FO&&songTime()<=chart[TUT_FO-1]+.3); // 進階練習只握拳的那幾組，輪軸上先不標「翻掌」，免得混淆
+function makeFlips(){flips=adv()?chart.map((t,i)=>tut&&tutPh===1?NaN:t-4*uAt(i)):[];fjudged=flips.map(t=>isNaN(t))} // 進階第 1 段只握拳：沒有翻掌拍（NaN，並標成已判定）
+const flipShown=()=>adv()&&!(tut&&tutPh===1); // 進階練習只握拳的那幾組，輪軸上先不標「翻掌」，免得混淆
 setMode(mode);document.querySelectorAll('.mdb').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 function tutOff(kind){const v=tutRecs.filter(r=>r.raw!=null&&(r.kind||'握拳')===kind).map(r=>r.raw);return v.length>=2?median(v):kind==='翻掌'&&calOffFlip!=null?calOffFlip:hasCal?calOff:0} // 練習中邊做邊調整
 const curOff=(kind='握拳')=>tut?tutOff(kind):kind==='翻掌'&&calOffFlip!=null?calOffFlip:calOff;
@@ -47,7 +52,7 @@ function result(k,whiff,e,kind){
   floats.push({s:txt,k,t:n,cb:combo,sub:fl?'翻掌 🔄':null});bursts.push({k,t:n});sfx(k);hitFx(k,MX,MY,fl);fx.cbT=n}
  updScore();
 }
-function missBeat(i,kind='握拳'){const T=kind==='翻掌'?flips:chart,r={ph:phaseOf(i),kind,n:i+1,target:T[i],resp:null,raw:null,e:null,k:'漏',pts:0,src:null,grip:null};(tut?tutRecs:recs).push(r);result('M',false,null,kind)}
+function missBeat(i,kind='握拳'){const T=kind==='翻掌'?flips:chart,r={ph:phaseOf(i),kind,n:grpNo(i),target:T[i],resp:null,raw:null,e:null,k:'漏',pts:0,src:null,grip:null};(tut?tutRecs:recs).push(r);result('M',false,null,kind)}
 let lastAct=-9;
 function action(src,atAC,want){ // want：'fist'＝鏡頭握拳、'flip'＝鏡頭翻掌；按鈕與空白鍵不分，對最近的一拍
  if(!playing||paused)return;const nw=now();if(nw-lastAct<.18)return;lastAct=nw; // 防止手勢抖動造成連續觸發
@@ -57,12 +62,12 @@ function action(src,atAC,want){ // want：'fist'＝鏡頭握拳、'flip'＝鏡�
  let B=null,bd=9;for(const q of C){const d=Math.abs(ts-curOff(q.kind)*rate-q.t);if(d<bd){bd=d;B=q}}bd/=rate; // 扣掉時間校正後比較，換算成實際秒數
  if(B&&bd<=.6){ // 離某拍不遠：這一次動作就算在那一拍上
   (B.kind==='翻掌'?fjudged:judged)[B.i]=true;const off=curOff(B.kind),raw=(ts-B.t)/rate,e=raw-off,k=bd<=DIFF[diff].P?'P':bd<=DIFF[diff].G?'G':'M';
-  const r={ph:phaseOf(B.i),kind:B.kind,n:B.i+1,target:B.t,resp:ts,raw,e,k,pts:ptsOf(e),src,grip:null};(tut?tutRecs:recs).push(r);if(src==='cam'&&B.kind==='握拳')lastCamRec=r;
+  const r={ph:phaseOf(B.i),kind:B.kind,n:grpNo(B.i),target:B.t,resp:ts,raw,e,k,pts:ptsOf(e),src,grip:null};(tut?tutRecs:recs).push(r);if(src==='cam'&&B.kind==='握拳')lastCamRec=r;
   result(k,false,e,B.kind);return}
  const x={ph:tut?'練習':'正式',kind:want==='flip'?'翻掌':'握拳',t:ts,src,grip:null};(tut?tutExtras:extras).push(x);if(src==='cam'&&want!=='flip')lastCamRec=x; // 多餘動作
  if(want==='flip')return; // 多餘的翻掌只記錄，不打斷遊戲
  result('M',true,null);
 }
 $('catchBtn').addEventListener('pointerdown',e=>{e.preventDefault();action('btn')});
-addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();if(!$('tutOv').classList.contains('hide')){startTutorial();return}if(!$('tutDoneOv').classList.contains('hide')){if(now()-tdShownAt>1)tdPrimary().click();return}action('key')}});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();if(!$('tutOv').classList.contains('hide')){startTutorial();return}if(!$('tutFlipOv').classList.contains('hide')){if(now()-tfShownAt>1)continueTutorial();return}if(!$('tutDoneOv').classList.contains('hide')){if(now()-tdShownAt>1)tdPrimary().click();return}action('key')}});
 

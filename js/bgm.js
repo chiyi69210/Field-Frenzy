@@ -26,7 +26,7 @@ function tapEnter(e){const o=$('tapOv');if(!o||o.classList.contains('fade'))retu
 document.body.classList.add('tapwait');$('tapOv').addEventListener('pointerdown',tapEnter);addEventListener('keydown',e=>{if(!$('tapOv').classList.contains('fade'))tapEnter(e)},true);
 let paused=false,cdTimer=null;
 function leaveGame(){clearTimeout(endTimer);confStop();document.body.classList.remove('endshow');$('endOv').classList.remove('show');ending=0;document.body.classList.remove('ended');playing=false;paused=false;clearInterval(cdTimer);cdTimer=null;$('cd').style.display='none';$('pauseOv').classList.add('hide');document.body.classList.remove('playing')}
-async function goHome(){leaveGame();tut=false;['tutOv','tutDoneOv'].forEach(id=>$(id).classList.add('hide'));await closeAC();$('endOv').classList.add('hide');$('startOv').classList.remove('hide');$('status').textContent='';$('recbox').style.display='none';lights.forEach(l=>l.classList.remove('on'));lastJ=0;floats=[];mole={st:'dance',t:-9};bgmPlay()}
+async function goHome(){leaveGame();tut=false;['tutOv','tutFlipOv','tutDoneOv'].forEach(id=>$(id).classList.add('hide'));await closeAC();$('endOv').classList.add('hide');$('startOv').classList.remove('hide');$('status').textContent='';$('recbox').style.display='none';lights.forEach(l=>l.classList.remove('on'));lastJ=0;floats=[];mole={st:'dance',t:-9};bgmPlay()}
 const closeAC=()=>AC&&AC.state!=='closed'?AC.close().catch(()=>{}):Promise.resolve(); // 連點兩下時不會因為重複關閉而出錯
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)pauseGame()}); // 切到別的 App 或分頁時自動暫停，避免背景還在播放
 async function restart(){const wasTut=tut;leaveGame();await closeAC();if(wasTut)startTutorial();else start()}

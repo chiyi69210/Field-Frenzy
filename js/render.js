@@ -163,12 +163,11 @@ function tutCountPos(W,H){ // 上方提示文字與數拍圈圈之間的空白�
  const g=geo(W,H,false),top=90,bot=g.yt+g.Rp*.18-28;return{y:(top+bot)/2,sz:Math.max(60,Math.min(150,W*.36,(bot-top)*.75))}}
 let tutCnt={n:-1,t:-9}; // 練習次數增加時，數字彈一下
 function drawTutCount(c,W,H,o){
- const nj=Math.min(TUT_N,judged.filter(Boolean).length),fOn=adv()?flips[TUT_FO]:NaN;if(nj!==tutCnt.n){tutCnt={n:nj,t:nj>0?o.n:-9}}
- if(adv()&&o.ts>chart[TUT_FO-1]+.3&&o.ts<fOn+.3)return;
+ const N=tutLen(),nj=Math.min(N,judged.filter(Boolean).length);if(nj!==tutCnt.n){tutCnt={n:nj,t:nj>0?o.n:-9}} // 進階兩段各自計數
  const {y,sz}=tutCountPos(W,H),pp=1+.25*Math.exp(-(o.n-tutCnt.t)*9);
  c.save();c.translate(W/2,y);c.scale(pp,pp);c.textBaseline='middle';c.lineJoin='round';
  c.font=`800 ${sz}px Fredoka,"Noto Sans TC",sans-serif`;const a=String(nj),aw=c.measureText(a).width;
- c.font=`800 ${sz*.45}px Fredoka,"Noto Sans TC",sans-serif`;const b=' / '+TUT_N,bw=c.measureText(b).width,x0=-(aw+bw)/2;
+ c.font=`800 ${sz*.45}px Fredoka,"Noto Sans TC",sans-serif`;const b=' / '+N,bw=c.measureText(b).width,x0=-(aw+bw)/2;
  c.globalAlpha=floats.some(f=>o.n-f.t<.9)?.25:.9;c.textAlign='left'; // 評價文字（PERFECT 等）出現時先變淡，避免疊在一起看不清楚
  c.font=`800 ${sz}px Fredoka,"Noto Sans TC",sans-serif`;c.lineWidth=sz*.12;c.strokeStyle='#fff';c.strokeText(a,x0,0);c.fillStyle='#e07a1f';c.fillText(a,x0,0);
  c.font=`800 ${sz*.45}px Fredoka,"Noto Sans TC",sans-serif`;c.lineWidth=sz*.08;c.strokeText(b,x0+aw,sz*.18);c.fillStyle='#a8774a';c.fillText(b,x0+aw,sz*.18);
@@ -180,7 +179,7 @@ function renderWorld(c,W,H,d,o){
  if(zoom!==1||sx||sy){c.translate(W/2+sx,H*.62+sy);c.scale(zoom,zoom);c.translate(-W/2,-H*.62)} // 每拍輕微「咚」一下，打擊時震動
  const hop=live?(strong?10:6)*pu:0;
  const g=geo(W,H,o.cover),ck=o.ck;TINT=K(TINTK,o.tm);
- const tutBg=(tut||shown('tutOv')||shown('tutDoneOv'))&&!o.cover&&!o.ending; // 練習關（含練習說明、練習完成畫面）：不畫會轉動的天空、地球與角色，改用淺色純色背景，讓玩家專心聽節拍
+ const tutBg=(tut||shown('tutOv')||shown('tutFlipOv')||shown('tutDoneOv'))&&!o.cover&&!o.ending; // 練習關（含練習說明、練習完成畫面）：不畫會轉動的天空、地球與角色，改用淺色純色背景，讓玩家專心聽節拍
  if(tutBg){c.fillStyle='#fdf6e4';c.fillRect(0,0,W,H)}else{drawSkyCached(c,g,o.tm,ck,o.sunTh,d);drawPlanet(c,g,ck*OMEGA)}
  if(tutBg&&o.hud&&playing&&o.ts>=0)drawTutCount(c,W,H,o); // 練習次數畫在畫面中間，不會擋到數拍子的圈圈
  if(o.ending){drawFinale(c,g,W,o.n,o.n-ending);return}
@@ -208,9 +207,8 @@ function renderWorld(c,W,H,d,o){
  if(fa>0){if(fx.vig){const gr=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,`rgba(${fx.flashC},0)`);gr.addColorStop(1,`rgba(${fx.flashC},${fx.flashA*fa})`);c.fillStyle=gr}else c.fillStyle=`rgba(${fx.flashC},${fx.flashA*fa*fa})`;c.fillRect(0,0,W,H)}
  const pp=1+.3*Math.exp(-(n-fx.popT)*9);c.save();c.translate(67,23);c.scale(pp,pp);c.translate(-67,-23);
  if(!tut)pill(c,8,8,118,30,'節拍分 '+score);c.restore(); // 練習關的次數已用大字畫在畫面中間，左上角不再重複顯示
- if(tut&&playing&&o.ts>=0){const nj=judged.filter(Boolean).length,fOn=adv()?flips[TUT_FO]:NaN,gap=o.ts>chart[TUT_FO-1]+.3&&o.ts<fOn+.3; // 進階：先只握拳，空拍那組顯示大提示
-  if(gap){const a=.8+.2*Math.sin(o.n*5);bigText(c,'接下來加入翻掌！',W/2,H*.17,30,'#fff','#ffe9a8',a,1);bigText(c,'4 的時候翻掌',W/2,H*.17+44,26,'#d6efff','#3a8fd9',1,1);bigText(c,'8 的時候握拳',W/2,H*.17+82,26,'#ffe1c8','#d9531a',1,1)}
-  else bigText(c,nj<TUT_WARM?'先聽聽看節奏':adv()&&o.ts>=fOn-.3?'第 4 拍翻掌、第 8 拍握拳！':'第 8 拍「噠」→ 握拳！',W/2,62,21,'#fff','#ffe9a8',1,1)}{const cp=1+.35*Math.exp(-(n-fx.cbT)*9);c.save();c.translate(W-67,23);c.scale(cp,cp);c.translate(-(W-67),-23);pill(c,W-126,8,118,30,'COMBO '+combo,combo>=5?'#d9531a':null);c.restore()}
+ if(tut&&playing&&o.ts>=0){const nj=tutBase+judged.filter(Boolean).length; // 上方小提示：暖身 → 依這一段要做的動作
+  bigText(c,nj<TUT_WARM?'先聽聽看節奏':tutPh===2?'第 4 拍翻掌、第 8 拍握拳！':'第 8 拍「噠」→ 握拳！',W/2,62,21,'#fff','#ffe9a8',1,1)}{const cp=1+.35*Math.exp(-(n-fx.cbT)*9);c.save();c.translate(W-67,23);c.scale(cp,cp);c.translate(-(W-67),-23);pill(c,W-126,8,118,30,'COMBO '+combo,combo>=5?'#d9531a':null);c.restore()}
  if(playing&&o.ts<0)bigText(c,'READY',W/2,H*.2,54,'#fff','#ffe9a8',1,1);
  else if(playing&&inIntro)bigText(c,'♪ 前奏 ♪',W/2,H*.2,44,'#fff','#ffe9a8',.75+.25*Math.sin(o.n*4),1);
  floats=floats.filter(f=>n-f.t<.9);

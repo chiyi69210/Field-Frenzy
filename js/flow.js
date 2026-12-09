@@ -3,13 +3,14 @@
 /* ===== 流程 ===== */
 function resetRun(){judged=chart.map(()=>false);makeFlips();score=combo=maxCombo=0;cnt={P:0,G:0,M:0};floats=[];lastJ=0;skyT=0;bursts=[];lastCamRec=null}
 /* ===== 練習關（不放音樂，只有節拍器）：熟悉規則，並量出這台裝置與這位玩家的時間偏移 ===== */
-let camChk=null,tdShownAt=0;
+let camChk=null,tdShownAt=0,tfShownAt=0;
 const camFail=()=>$('camMsg').style.display!=='none'&&/無法/.test($('camMsg').textContent);
 const tdPrimary=()=>$('tdAgain').classList.contains('primary')?$('tdAgain'):$('tdGo');
 setInterval(()=>{const fail=camFail(),nh=document.body.classList.contains('endshow')?2:1;if(HD&&HD._nh!==nh){try{HD.setOptions({maxNumHands:nh});HD._nh=nh}catch(e){}}document.body.classList.toggle('camok',!!window._camTried&&!fail&&$('camMsg').style.display==='none');
  document.querySelectorAll('.waveBox').forEach(e=>e.style.display=fail?'none':'');
  $('tutL2').textContent=fail?'按「開始練習」開始吧！':'揮手三秒開始練習吧！'; // 鏡頭不能用就無法揮手，改提示按按鈕
- document.querySelectorAll('.tAlt:not(#tutAlt)').forEach(e=>e.innerHTML=fail?'也可以按<b>空白鍵</b>':'也可以按<b>空白鍵</b>，或對鏡頭<b>揮揮手 3 秒</b>');
+ $('tfL2').textContent=fail?'按「繼續練習」繼續吧！':'揮手三秒繼續練習吧！';
+ document.querySelectorAll('.tAlt:not(#tutAlt):not(#tfAlt)').forEach(e=>e.innerHTML=fail?'也可以按<b>空白鍵</b>':'也可以按<b>空白鍵</b>，或對鏡頭<b>揮揮手 3 秒</b>');
  if(wv.acc&&performance.now()-wv.lastT>WAVE_LOST)waveReset()},300);
 async function openTutorial(){
  bgmStop();waveReset();
@@ -25,17 +26,27 @@ async function openTutorial(){
 }
 async function startTutorial(){
  if(playing)return;waveReset();
- ['tutOv','tutDoneOv','startOv','endOv'].forEach(id=>$(id).classList.add('hide'));
+ ['tutOv','tutFlipOv','tutDoneOv','startOv','endOv'].forEach(id=>$(id).classList.add('hide'));
  ensureAC();await AC.resume();
- tut=true;tutRecs=[];tutExtras=[];chart=tutChart();resetRun();songDur=chart[chart.length-1]+3;
- t0=AC.currentTime+1.5;buildClicks();playing=true;paused=false;document.body.classList.add('playing');
+ tut=true;tutRecs=[];tutExtras=[];tutPh=adv()?1:0;tutBase=0;runTutPart();
 }
+function runTutPart(){chart=tutChart();resetRun();songDur=chart[chart.length-1]+3;t0=AC.currentTime+1.5;buildClicks();playing=true;paused=false;document.body.classList.add('playing')}
+/* 進階第 1 段（只握拳）練完：先停下來，顯示翻掌說明，玩家準備好再開始第 2 段 */
+function showFlipIntro(){
+ playing=false;document.body.classList.remove('playing');tutBase=TUT_FO;
+ tfShownAt=now();waveReset();$('tutFlipOv').classList.remove('hide');
+}
+async function continueTutorial(){
+ if(playing||$('tutFlipOv').classList.contains('hide'))return;waveReset();$('tutFlipOv').classList.add('hide');
+ ensureAC();await AC.resume();tutPh=2;runTutPart();
+}
+$('tfGo').onclick=continueTutorial;$('tfBack').onclick=()=>{tut=false;goHome()};
 function finishTutorial(){
  playing=false;document.body.classList.remove('playing');
  const v=tutRecs.filter(r=>r.ph==='練習'&&r.raw!=null&&r.kind!=='翻掌'),vf=tutRecs.filter(r=>r.ph==='練習'&&r.raw!=null&&r.kind==='翻掌'),ok=v.length>=6,cnt10=TUT_N-TUT_WARM;
  if(ok){calOff=Math.max(-.2,Math.min(.4,median(v.map(r=>r.raw))));hasCal=true;try{localStorage.setItem('moleLat',calOff.toFixed(3))}catch(e){}}
  if(vf.length>=4){calOffFlip=Math.max(-.2,Math.min(.6,median(vf.map(r=>r.raw))));try{localStorage.setItem('moleLatFlip',calOffFlip.toFixed(3))}catch(e){}} // 翻掌另外校正（偵測時間點和握拳不同）
- tutRecs.sort((a,b)=>a.target-b.target).forEach(r=>{if(r.raw==null)return;r.e=r.raw-(r.kind==='翻掌'&&calOffFlip!=null?calOffFlip:calOff);r.pts=ptsOf(r.e);const d=Math.abs(r.e);r.k=d<=DIFF[diff].P?'P':d<=DIFF[diff].G?'G':'M'}); // 用最終校正值重新計算練習關
+ tutRecs.sort((a,b)=>a.n-b.n||a.target-b.target).forEach(r=>{if(r.raw==null)return;r.e=r.raw-(r.kind==='翻掌'&&calOffFlip!=null?calOffFlip:calOff);r.pts=ptsOf(r.e);const d=Math.abs(r.e);r.k=d<=DIFF[diff].P?'P':d<=DIFF[diff].G?'G':'M'}); // 用最終校正值重新計算練習關
  const ms=Math.round(calOff*1000);
  $('tdT').textContent=ok?'練習完成！':'再練一次好嗎？';
  $('tdX').innerHTML=ok?`${cnt10} 次中偵測到 <b>${v.length}</b> 次握拳${adv()?`、<b>${vf.length}</b> 次翻掌`:''}。<br>已依照你的動作自動調整時間（${ms>=0?'+':''}${ms} 毫秒）。<br>準備好就開始跟著音樂玩吧！`
@@ -56,7 +67,7 @@ async function start(){
  const base=getChart(),off=+$('off').value/1000;
  chart=base.map(t=>t+off);resetRun();songDur=buf?buf.duration:Math.max(60,chart[chart.length-1]+5);
  tut=false;recs=[];extras=[];sess={date:new Date(),diff,rate,metro,sens,mode};
- ['startOv','endOv','tutOv','tutDoneOv'].forEach(id=>$(id).classList.add('hide'));
+ ['startOv','endOv','tutOv','tutFlipOv','tutDoneOv'].forEach(id=>$(id).classList.add('hide'));
  if(!window._camTried){window._camTried=1;startCamera()}
  t0=AC.currentTime+1.5;buildClicks();playMusic(t0);playing=true;paused=false;document.body.classList.add('playing');
 }

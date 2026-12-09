@@ -71,8 +71,8 @@ $('calBtn').onclick=()=>{cal=[];calUntil=performance.now()+2000;calF=null};
 const WAVE_NEED=3000,WAVE_AMP=.03,WAVE_FC=2,WAVE_GAP=1500,WAVE_HOLD=500,WAVE_LOST=600;
 let wv={acc:0,lastT:0,lost:0,lastRev:0,start:0,ax:[]};
 const waveAxis=()=>({f1:null,f2:null,dir:0,ext:null,mn:null,mx:null,lastRev:0});
-function waveOv(){return !$('tutOv').classList.contains('hide')?'tutOv':!$('tutDoneOv').classList.contains('hide')&&now()-tdShownAt>1?'tutDoneOv':null}
-function waveGo(){const o=waveOv();waveReset();if(o==='tutOv')startTutorial();else if(o==='tutDoneOv')tdPrimary().click()}
+function waveOv(){return !$('tutOv').classList.contains('hide')?'tutOv':!$('tutFlipOv').classList.contains('hide')&&now()-tfShownAt>1?'tutFlipOv':!$('tutDoneOv').classList.contains('hide')&&now()-tdShownAt>1?'tutDoneOv':null}
+function waveGo(){const o=waveOv();waveReset();if(o==='tutOv')startTutorial();else if(o==='tutFlipOv')continueTutorial();else if(o==='tutDoneOv')tdPrimary().click()}
 function waveReset(){wv.acc=0;wv.lastRev=0;wv.start=0;wv.ax=[waveAxis(),waveAxis()];waveUI()}
 function waveUI(){document.querySelectorAll('.waveFill').forEach(e=>e.style.width=Math.min(100,wv.acc/WAVE_NEED*100)+'%');
  document.querySelectorAll('.waveLbl').forEach(e=>e.textContent=wv.acc>0?`👋 繼續揮手… ${Math.max(0,(WAVE_NEED-wv.acc)/1000).toFixed(1)} 秒`:'👋 揮手進度')}
@@ -108,7 +108,7 @@ function mkHands(grace){
 function camRate(){
  if(document.hidden||shown('startOv')||shown('pauseOv')||(typeof ed!=='undefined'&&ed.on))return 0;
  if(calUntil)return 30;
- if(shown('tutOv')||shown('tutDoneOv')||document.body.classList.contains('endshow')||ending)return 20;
+ if(shown('tutOv')||shown('tutFlipOv')||shown('tutDoneOv')||document.body.classList.contains('endshow')||ending)return 20;
  if(playing&&!paused){const ts=songTime(),near=t=>{const d=(ts-t)/rate;return d>-1.2&&d<.8};return chart.some(near)||flips.some(near)?30:12}
  return 12}
 let camIdle=true,camResume=0;

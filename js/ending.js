@@ -56,7 +56,7 @@ function drawCover(){
  renderWorld(cxC,W,H,cvC._d,{cover:true,ck:n,tm:168,sunTh:-38,fdx:.2*W,gap:.42*W+Math.sin(n*.8)*.03*W,st:'dance',swp:0,hold:false,k:0,windup:false,j:0,n,ts:0,hud:false});
 }
 const shown=id=>!$(id).classList.contains('hide');
-const idleScreen=()=>shown('startOv')||shown('tutOv')||shown('tutDoneOv')||shown('pauseOv'); // 封面、練習說明、練習完成、暫停：畫面幾乎不用動
+const idleScreen=()=>shown('startOv')||shown('tutOv')||shown('tutFlipOv')||shown('tutDoneOv')||shown('pauseOv'); // 封面、練習說明、練習完成、暫停：畫面幾乎不用動
 function frame(){
  requestAnimationFrame(frame);const fps=idleScreen()?(shown('startOv')?Q().idle:Math.min(Q().idle,15)):Q().fps;
  if(!frameDue(mainSt,fps))return;const w0=performance.now();frameBody();perfSample(performance.now()-w0,fps)}
@@ -68,7 +68,7 @@ function frameBody(){
   if(!paused){const tc=ts-curOff()*rate;if(!fistPend)for(let i=0;i<chart.length;i++)if(!judged[i]&&tc>chart[i]+DIFF[diff].G*rate){judged[i]=true;missBeat(i)}
    const tp=ts-curOff('翻掌')*rate;for(let i=0;i<flips.length;i++)if(!fjudged[i]&&tp>flips[i]+DIFF[diff].G*rate){fjudged[i]=true;missBeat(i,'翻掌')}}
   metroTick(ts);const L=updateLights(ts);drawScene(ts,L.j,L.u,L.i);
-  if(!rec&&ts>chart[chart.length-1]+(tut?1.5:2.5)){if(tut)finishTutorial();else finish()}
+  if(!rec&&ts>chart[chart.length-1]+(tut?1.5:2.5)){if(tut){if(tutPh===1)showFlipIntro();else finishTutorial()}else finish()}
  }else if(ending)drawEnding();else drawScene(0,0,0,0);
 }
 

@@ -76,7 +76,7 @@ function reportRows(id){
   [],['最大連擊',maxCombo,''],
   [],['注意','本遊戲不是經過驗證的臨床評估工具，數據僅供訓練追蹤參考。','']];
  const det=[['階段','動作','組別','目標時間 (秒)','動作時間 (秒)','原始誤差 (毫秒)','校正後誤差 (毫秒)','判定','得分','輸入方式','握拳幅度 (%)',...FNAME.map(n=>n+' (度)'),'四指平均 (度)','張開時四指平均 (度)']];
- tutRecs.slice().sort((a,b)=>a.target-b.target).concat(S.R).forEach(r=>det.push([r.ph,r.kind||'握拳',r.n,r3(r.target),r3(r.resp),ms(r.raw),ms(r.e),JN[r.k],r.pts,r.src?SRC[r.src]:'',r.grip,...(r.flex||[null,null,null,null,null]),r.flex?Math.round((r.flex[1]+r.flex[2]+r.flex[3]+r.flex[4])/4):null,r.flexOpen==null?null:r.flexOpen]));
+ tutRecs.slice().sort((a,b)=>a.n-b.n||a.target-b.target).concat(S.R).forEach(r=>det.push([r.ph,r.kind||'握拳',r.n,r3(r.target),r3(r.resp),ms(r.raw),ms(r.e),JN[r.k],r.pts,r.src?SRC[r.src]:'',r.grip,...(r.flex||[null,null,null,null,null]),r.flex?Math.round((r.flex[1]+r.flex[2]+r.flex[3]+r.flex[4])/4):null,r.flexOpen==null?null:r.flexOpen]));
  const ext=[['階段','動作','動作時間 (秒)','輸入方式','握拳幅度 (%)','四指平均 (度)']];tutExtras.concat(extras).forEach(x=>ext.push([x.ph,x.kind||'握拳',r3(x.t),SRC[x.src]||'',x.grip,x.flex?Math.round((x.flex[1]+x.flex[2]+x.flex[3]+x.flex[4])/4):null]));
  return {sum,det,ext};
 }
