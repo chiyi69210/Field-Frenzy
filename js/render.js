@@ -159,11 +159,13 @@ function drawParts(c,n){fx.parts=fx.parts.filter(p=>n-p.t<p.life);
 const elastic=a=>a<.1?.3+a/.1*1.5:1+.8*Math.exp(-(a-.1)*8)*Math.cos((a-.1)*24);
 /* --- 整個世界：天空輪軸 → 地球輪軸 → 角色 → 特效 → HUD --- */
 /* 練習關：畫面中間的大字練習次數。放在角色後面、數拍圈圈上方；進階練習「加入翻掌」大提示出現時先藏起來，避免重疊 */
+function tutCountPos(W,H){ // 上方提示文字與數拍圈圈之間的空白區正中間，字依空間大小縮放
+ const g=geo(W,H,false),top=90,bot=g.yt+g.Rp*.18-28;return{y:(top+bot)/2,sz:Math.max(60,Math.min(150,W*.36,(bot-top)*.75))}}
 let tutCnt={n:-1,t:-9}; // 練習次數增加時，數字彈一下
 function drawTutCount(c,W,H,o){
  const nj=Math.min(TUT_N,judged.filter(Boolean).length),fOn=adv()?flips[TUT_FO]:NaN;if(nj!==tutCnt.n){tutCnt={n:nj,t:nj>0?o.n:-9}}
  if(adv()&&o.ts>chart[TUT_FO-1]+.3&&o.ts<fOn+.3)return;
- const g=geo(W,H,false),y=Math.max(H*.24,Math.min(H*.3,g.yt-g.Rp*.48)),sz=Math.min(110,W*.28),pp=1+.25*Math.exp(-(o.n-tutCnt.t)*9);
+ const {y,sz}=tutCountPos(W,H),pp=1+.25*Math.exp(-(o.n-tutCnt.t)*9);
  c.save();c.translate(W/2,y);c.scale(pp,pp);c.textBaseline='middle';c.lineJoin='round';
  c.font=`800 ${sz}px Fredoka,"Noto Sans TC",sans-serif`;const a=String(nj),aw=c.measureText(a).width;
  c.font=`800 ${sz*.45}px Fredoka,"Noto Sans TC",sans-serif`;const b=' / '+TUT_N,bw=c.measureText(b).width,x0=-(aw+bw)/2;
@@ -180,10 +182,12 @@ function renderWorld(c,W,H,d,o){
  const g=geo(W,H,o.cover),ck=o.ck;TINT=K(TINTK,o.tm);
  const tutBg=tut&&!o.cover&&!o.ending; // 練習關：不畫會轉動的天空與地球，改用淺色純色背景，讓玩家專心聽節拍
  if(tutBg){c.fillStyle='#fdf6e4';c.fillRect(0,0,W,H)}else{drawSkyCached(c,g,o.tm,ck,o.sunTh,d);drawPlanet(c,g,ck*OMEGA)}
- if(tutBg&&o.hud&&playing&&o.ts>=0)drawTutCount(c,W,H,o); // 練習次數畫在角色後面，不會擋到數拍子的圈圈
+ if(tutBg&&o.hud&&playing&&o.ts>=0)drawTutCount(c,W,H,o); // 練習次數畫在畫面中間，不會擋到數拍子的圈圈
  if(o.ending){drawFinale(c,g,W,o.n,o.n-ending);return}
  const u=W/390*(o.cover?1.08:1),Rc=g.Rp*.97,on=dx=>{const a=Math.asin(Math.max(-.95,Math.min(.95,dx/Rc)));return{x:g.px+Rc*Math.sin(a),y:g.py-Rc*Math.cos(a),a}};
  const fdx=o.fdx,F=on(fdx),Mo=on(fdx-o.gap),rc=ck*TAU/.55;
+ if(tutBg){const tc=tutCountPos(W,H);MX=W/2;MY=tc.y} // 練習關不畫農夫和老鼠；打擊光圈、粒子改從練習次數的位置冒出來
+ else{
  const sh=(p,w)=>{c.save();c.translate(p.x,p.y);c.rotate(p.a);ell(c,0,1,w*u,5*u,'rgba(20,40,20,.28)');c.restore()};sh(F,24);sh(Mo,30);
  const mcx=Mo.x+Math.sin(Mo.a)*20*u,mcy=Mo.y-Math.cos(Mo.a)*20*u;MX=mcx;MY=mcy;
  c.save();c.translate(Mo.x,Mo.y);c.rotate(Mo.a);c.translate(0,-hop);drawMole(c,u,rc,o.st);c.restore();
@@ -193,6 +197,7 @@ function renderWorld(c,W,H,d,o){
   c.save();c.translate(F.x,F.y);c.rotate(F.a);c.translate(0,-hop*.8);drawFarmer(c,u,rc,{a:pa,len,hold:o.hold&&o.swp>=1,fall:o.k,run:o.k<.05});c.restore();
  if(o.k>.9)for(let i=0;i<3;i++)circ(c,F.x-30+i*14+Math.sin(ck*8+i)*3,F.y-100*u,4,'#ffe45c');
  if(o.hold)for(let i=0;i<3;i++){const a=o.n*7+i*2.09;starPath(c,mcx+Math.cos(a)*34*u,mcy-34*u+Math.sin(a)*6,6,3);c.fillStyle='#ffe45c';c.fill()}
+ }
  if(!o.hud)return;
  TINT=[255,255,255,0];drawNums(c,g,o.j,o.n);
  const n=o.n;bursts=bursts.filter(b=>n-b.t<.6);
