@@ -19,8 +19,10 @@ function synthMusic(T0){ // Fallback：方波旋律 + 白噪聲鼓點，全部�
   osc(t,sc[(j+(T/4.2|0))%7]*(j===7?2:1),.25,'square',.12);
   if(j%2===0)osc(t,120,.15,'sine',.4);else noise(t,.05,.15);if(j===7)noise(t,.2,.3)}
 }
-function playMusic(T0){
- if(buf){const s=AC.createBufferSource();s.buffer=buf;s.playbackRate.value=rate;s.connect(bus('music'));s.start(T0)}else synthMusic(T0);
+let musicSrc=null;
+function playMusic(T0){ // 保險：開始新的一首前先停掉上一份，任何情況下都不會疊成兩份音樂
+ if(musicSrc){try{musicSrc.stop()}catch(e){}musicSrc=null}
+ if(buf){const s=musicSrc=AC.createBufferSource();s.buffer=buf;s.playbackRate.value=rate;s.connect(bus('music'));s.start(T0)}else synthMusic(T0);
 }
 function sfx(type){const t=AC.currentTime,o=AC.createOscillator(),g=GAIN();
  if(type==='P'){o.type='square';o.frequency.setValueAtTime(988,t);o.frequency.setValueAtTime(1319,t+.07)}

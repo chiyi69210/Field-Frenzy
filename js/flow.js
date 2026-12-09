@@ -63,7 +63,14 @@ function finishTutorial(){
 }
 $('tutGo').onclick=startTutorial;$('tutSkip').onclick=start;$('tdGo').onclick=start;$('tdAgain').onclick=startTutorial;
 $('tutBack').onclick=()=>{$('tutOv').classList.add('hide');$('startOv').classList.remove('hide');bgmPlay()};
+/* 載入音樂（下載＋解碼）在手機上要 1～2 秒，這段時間畫面還沒換，玩家再點一次、按空白鍵或揮手還沒停，
+   都會再呼叫 start()，結果同時播兩份音樂。所以載入中不接受第二次開始。 */
+let starting=false;
 async function start(){
+ if(starting||playing)return;starting=true;
+ try{await startInner()}finally{starting=false}
+}
+async function startInner(){
  $('status').textContent='載入中…';
  ensureAC();await AC.resume();
  await loadAudio();rec=$('rec').checked&&document.body.classList.contains('dev');recList=[];$('recbox').style.display=rec?'block':'none';$('recbox').value='';
