@@ -207,7 +207,7 @@ function renderWorld(c,W,H,d,o){
  const fa=Math.max(0,1-(n-fx.flashT)/.35);
  if(fa>0){if(fx.vig){const gr=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,`rgba(${fx.flashC},0)`);gr.addColorStop(1,`rgba(${fx.flashC},${fx.flashA*fa})`);c.fillStyle=gr}else c.fillStyle=`rgba(${fx.flashC},${fx.flashA*fa*fa})`;c.fillRect(0,0,W,H)}
  const pp=1+.3*Math.exp(-(n-fx.popT)*9);c.save();c.translate(67,23);c.scale(pp,pp);c.translate(-67,-23);
- pill(c,8,8,118,30,tut?'練習 '+Math.min(TUT_N,judged.filter(Boolean).length)+'/'+TUT_N:'節拍分 '+score);c.restore();
+ if(!tut)pill(c,8,8,118,30,'節拍分 '+score);c.restore(); // 練習關的次數已用大字畫在畫面中間，左上角不再重複顯示
  if(tut&&playing&&o.ts>=0){const nj=judged.filter(Boolean).length,fOn=adv()?flips[TUT_FO]:NaN,gap=o.ts>chart[TUT_FO-1]+.3&&o.ts<fOn+.3; // 進階：先只握拳，空拍那組顯示大提示
   if(gap){const a=.8+.2*Math.sin(o.n*5);bigText(c,'接下來加入翻掌！',W/2,H*.17,30,'#fff','#ffe9a8',a,1);bigText(c,'4 的時候翻掌',W/2,H*.17+44,26,'#d6efff','#3a8fd9',1,1);bigText(c,'8 的時候握拳',W/2,H*.17+82,26,'#ffe1c8','#d9531a',1,1)}
   else bigText(c,nj<TUT_WARM?'先聽聽看節奏':adv()&&o.ts>=fOn-.3?'第 4 拍翻掌、第 8 拍握拳！':'第 8 拍「噠」→ 握拳！',W/2,62,21,'#fff','#ffe9a8',1,1)}{const cp=1+.35*Math.exp(-(n-fx.cbT)*9);c.save();c.translate(W-67,23);c.scale(cp,cp);c.translate(-(W-67),-23);pill(c,W-126,8,118,30,'COMBO '+combo,combo>=5?'#d9531a':null);c.restore()}
