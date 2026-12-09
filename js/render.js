@@ -179,8 +179,8 @@ function renderWorld(c,W,H,d,o){
  if(zoom!==1||sx||sy){c.translate(W/2+sx,H*.62+sy);c.scale(zoom,zoom);c.translate(-W/2,-H*.62)} // 每拍輕微「咚」一下，打擊時震動
  const hop=live?(strong?10:6)*pu:0;
  const g=geo(W,H,o.cover),ck=o.ck;TINT=K(TINTK,o.tm);
- const tutBg=(tut||shown('tutOv')||shown('tutFlipOv')||shown('tutDoneOv'))&&!o.cover&&!o.ending; // 練習關（含練習說明、練習完成畫面）：不畫會轉動的天空、地球與角色，改用淺色純色背景，讓玩家專心聽節拍
- if(tutBg){c.fillStyle='#fdf6e4';c.fillRect(0,0,W,H)}else{drawSkyCached(c,g,o.tm,ck,o.sunTh,d);drawPlanet(c,g,ck*OMEGA)}
+ const tutBg=(tut||shown('tutOv')||shown('tutFlipOv')||shown('tutDoneOv'))&&!o.cover&&!o.ending; // 練習關（含練習說明、練習完成畫面）：不畫會轉動的天空、地球與角色，改用深綠色純色背景（淺色會讓數拍圈圈的亮燈看不清楚），讓玩家專心聽節拍
+ if(tutBg){c.fillStyle='#1f4a2c';c.fillRect(0,0,W,H)}else{drawSkyCached(c,g,o.tm,ck,o.sunTh,d);drawPlanet(c,g,ck*OMEGA)}
  if(tutBg&&o.hud&&playing&&o.ts>=0)drawTutCount(c,W,H,o); // 練習次數畫在畫面中間，不會擋到數拍子的圈圈
  if(o.ending){drawFinale(c,g,W,o.n,o.n-ending);return}
  const u=W/390*(o.cover?1.08:1),Rc=g.Rp*.97,on=dx=>{const a=Math.asin(Math.max(-.95,Math.min(.95,dx/Rc)));return{x:g.px+Rc*Math.sin(a),y:g.py-Rc*Math.cos(a),a}};
