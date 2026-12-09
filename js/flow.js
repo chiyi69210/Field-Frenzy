@@ -13,7 +13,6 @@ setInterval(()=>{const fail=camFail(),nh=document.body.classList.contains('endsh
  if(wv.acc&&performance.now()-wv.lastT>WAVE_LOST)waveReset()},300);
 async function openTutorial(){
  bgmStop();waveReset();
- $('tutTx').innerHTML=adv()?'第 8 拍「噠」時握拳，練習約 1 分鐘<br>練到一半會加入：第 4 拍翻掌':'第 8 拍「噠」時握拳，練習約 1 分鐘'; // 補充說明用小字，主要指示寫在上面兩行大字
  ensureAC();await AC.resume();
  if(!window._camTried){window._camTried=1;startCamera()}
  $('startOv').classList.add('hide');$('tutOv').classList.remove('hide');$('tutSkip').style.display=hasCal?'':'none';
