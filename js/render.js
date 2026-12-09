@@ -21,7 +21,8 @@ function perfSample(work,fps){ // 量每一幀實際花的時間與間隔，連�
 }
 document.addEventListener('visibilitychange',()=>{perf.hold=performance.now()+2000});perf.hold=performance.now()+3000;
 const mainSt={},confSt={},camSt={};
-function fit(cn){const r=cn.getBoundingClientRect(),d=Math.min(Q().dpr,devicePixelRatio||1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(cn.width!==w||cn.height!==h){cn.width=w;cn.height=h}cn._d=d;cn._w=r.width||390;cn._h=r.height||470}
+function fit(cn){const r={width:cn.clientWidth,height:cn.clientHeight},d=Math.min(Q().dpr,devicePixelRatio||1)*UI_S, // 用排版尺寸畫（和手機一樣的座標），解析度再乘上放大倍數，放大後才不會糊
+ w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(cn.width!==w||cn.height!==h){cn.width=w;cn.height=h}cn._d=d;cn._w=r.width||390;cn._h=r.height||470}
 function resize(){fit(cv);fit(cvC)}
 addEventListener('resize',resize);
 /* --- 時間軸關鍵影格（秒）：白天→傍晚0:50→夜晚1:23→天漸亮1:57→日出2:28→晨光(最後10秒) --- */

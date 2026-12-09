@@ -60,12 +60,12 @@ function edDraw(){
  ex.fillStyle='#fff';ex.fillRect(X(pos)-1,0,2,h);edInfoTxt(pos);
 }
 const edSt={};function edLoop(){if(!ed.on)return;if(frameDue(edSt,60))edDraw();requestAnimationFrame(edLoop)}
-ec.addEventListener('pointerdown',e=>{const x=e.clientX-ec.getBoundingClientRect().left;ec.setPointerCapture(e.pointerId);let bi=-1,bd=18;
+ec.addEventListener('pointerdown',e=>{const x=(e.clientX-ec.getBoundingClientRect().left)/UI_S;ec.setPointerCapture(e.pointerId);let bi=-1,bd=18;
  ed.marks.forEach((m,i)=>{const d=Math.abs((m-ed.view)*ed.pps-x);if(d<bd){bd=d;bi=i}});
  if(bi>=0){ed.sel=bi;ed.drag=bi}else ed.pan={x,v:ed.view,moved:false}});
-ec.addEventListener('pointermove',e=>{const x=e.clientX-ec.getBoundingClientRect().left;
+ec.addEventListener('pointermove',e=>{const x=(e.clientX-ec.getBoundingClientRect().left)/UI_S;
  if(ed.drag>=0)ed.marks[ed.drag]=snapT(ed.view+x/ed.pps);else if(ed.pan){if(Math.abs(x-ed.pan.x)>4)ed.pan.moved=true;if(!ed.play)ed.view=ed.pan.v-(x-ed.pan.x)/ed.pps}});
-ec.addEventListener('pointerup',e=>{const x=e.clientX-ec.getBoundingClientRect().left;
+ec.addEventListener('pointerup',e=>{const x=(e.clientX-ec.getBoundingClientRect().left)/UI_S;
  if(ed.drag>=0){const v=ed.marks[ed.drag];ed.drag=-1;edSort(v);edDirty();edRefresh()}
  else if(ed.pan&&!ed.pan.moved){const t=Math.max(0,ed.view+x/ed.pps);
   if(ed.tapAdd){const s=snapT(t);ed.marks.push(s);edSort(s);edDirty();edRefresh()}else if(ed.play)edPlay(t);else ed.pos=t}ed.pan=null});
