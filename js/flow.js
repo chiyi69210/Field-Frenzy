@@ -48,9 +48,12 @@ function finishTutorial(){
  if(vf.length>=4){calOffFlip=Math.max(-.2,Math.min(.6,median(vf.map(r=>r.raw))));try{localStorage.setItem('moleLatFlip',calOffFlip.toFixed(3))}catch(e){}} // 翻掌另外校正（偵測時間點和握拳不同）
  tutRecs.sort((a,b)=>a.n-b.n||a.target-b.target).forEach(r=>{if(r.raw==null)return;r.e=r.raw-(r.kind==='翻掌'&&calOffFlip!=null?calOffFlip:calOff);r.pts=ptsOf(r.e);const d=Math.abs(r.e);r.k=d<=DIFF[diff].P?'P':d<=DIFF[diff].G?'G':'M'}); // 用最終校正值重新計算練習關
  const ms=Math.round(calOff*1000);
- $('tdT').textContent=ok?'練習完成！':'再練一次好嗎？';
- $('tdX').innerHTML=ok?`${cnt10} 次中偵測到 <b>${v.length}</b> 次握拳${adv()?`、<b>${vf.length}</b> 次翻掌`:''}。<br>已依照你的動作自動調整時間（${ms>=0?'+':''}${ms} 毫秒）。<br>準備好就開始跟著音樂玩吧！`
-  :`${cnt10} 次中只偵測到 <b>${v.length}</b> 次握拳。<br>可能鏡頭沒看清楚你的手，請把手放在鏡頭畫面中間，<br>或改按「抓！」按鈕。`;
+ // 練習完成說明：先給鼓勵的一句大字，再列出測到的數值（數字放大、紅色），補充說明用小字
+ $('tdT').innerHTML=ok?'做得非常好！':'再來一次<br>你一定沒問題！';
+ const row=(k,n,d,u)=>`<div class="tdRow">${k}　<span class="num">${n}</span>${d!=null?` / ${d}`:''} ${u}</div>`;
+ $('tdX').innerHTML=row('握拳',v.length,cnt10,'次')+(adv()?row('翻掌',vf.length,TUT_N-TUT_FO,'次'):'')
+  +(ok?row('時間調整',(ms>0?'+':ms<0?'−':'')+Math.abs(ms),null,'毫秒')+'<div class="tdHint">已依照你的動作自動調整</div>'
+   :'<div class="tdHint">請把整隻手放在鏡頭畫面中間<br>或改按「抓！」按鈕</div>');
  $('tdGo').textContent=ok?'▶ 開始遊戲':'直接開始遊戲';$('tdGo').style.cssText=ok?'':'background:#4fc3f7;font-size:18px;padding:10px 24px';
  $('tdAgain').textContent=ok?'再練一次':'▶ 再練一次';$('tdAgain').style.cssText=ok?'background:#8bd;font-size:18px;padding:10px 24px':'';
  const pri=ok?$('tdGo'):$('tdAgain');$('tdGo').classList.toggle('primary',ok);$('tdAgain').classList.toggle('primary',!ok);
