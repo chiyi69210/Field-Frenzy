@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261212b">
 </head>
 <body><div id="app">
 <!-- 頂部：視訊（左）＋ 三個狀態方塊（右） -->
@@ -72,18 +72,19 @@
 </div>
 
 <!-- 程式：依序載入，順序不可調換（後面的檔案會用到前面定義的變數） -->
-<script src="js/core.js"></script>
-<script src="js/gesture.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/judge.js"></script>
-<script src="js/metronome.js"></script>
-<script src="js/render.js"></script>
-<script src="js/ending.js"></script>
-<script src="js/flow.js"></script>
-<script src="js/celebrate.js"></script>
-<script src="js/report.js"></script>
-<script src="js/bgm.js"></script>
-<script src="js/editor.js"></script>
-<script src="js/dev.js"></script>
-<script src="js/main.js"></script>
+<!-- ?v= 是版本號：GitHub Pages 會讓瀏覽器快取 CSS/JS 約 10 分鐘，每次發布前要把所有 ?v= 一起改成新值，玩家才會拿到新檔 -->
+<script src="js/core.js?v=20261212b"></script>
+<script src="js/gesture.js?v=20261212b"></script>
+<script src="js/audio.js?v=20261212b"></script>
+<script src="js/judge.js?v=20261212b"></script>
+<script src="js/metronome.js?v=20261212b"></script>
+<script src="js/render.js?v=20261212b"></script>
+<script src="js/ending.js?v=20261212b"></script>
+<script src="js/flow.js?v=20261212b"></script>
+<script src="js/celebrate.js?v=20261212b"></script>
+<script src="js/report.js?v=20261212b"></script>
+<script src="js/bgm.js?v=20261212b"></script>
+<script src="js/editor.js?v=20261212b"></script>
+<script src="js/dev.js?v=20261212b"></script>
+<script src="js/main.js?v=20261212b"></script>
 </body></html>

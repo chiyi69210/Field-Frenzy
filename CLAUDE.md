@@ -13,6 +13,7 @@
 - 鏡頭需要 localhost 或 https。手機測試請部署到 https（GitHub Pages、Netlify 等）。
 - 需要網路：MediaPipe、Google Fonts、SheetJS（匯出 Excel 時才載入）都從 CDN 讀取。
 - **沒有建置步驟**、沒有 npm 套件，純 HTML/CSS/JS。
+- **發布（push 到 GitHub Pages）前**，要把 index.html 裡所有 `?v=` 版本號一起改成新值，否則玩家的瀏覽器會用舊的快取 CSS/JS（約 10 分鐘），新舊檔混用會出錯。
 
 ## 檔案結構
 ```
