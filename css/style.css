@@ -96,6 +96,16 @@ body.ended #catchBtn{visibility:hidden}
 /* 音量調整：滑桿和圓鈕做大，長輩手指比較好拖 */
 #volBtn{background:#fff3d6;color:#5a3a1c;font-weight:700;font-size:15px;padding:6px 10px;border-radius:10px;border:3px solid #7a4a22;white-space:nowrap}
 #volCard{width:340px}
+/* 選鏡頭：鏡頭名稱用大按鈕列出，選中的變橘色 */
+#camBtn{background:#fff3d6;color:#5a3a1c;font-weight:700;font-size:15px;padding:6px 10px;border-radius:10px;border:3px solid #7a4a22;white-space:nowrap}
+#metRow .mtb{padding:6px 12px}
+#camCard{width:340px;max-width:92%;box-sizing:border-box}
+#camPrev{width:100%;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1);background:#222;border-radius:10px;display:block;margin:10px 0}
+#camList{display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:700}
+.camb{background:#e9d9b4;color:#7a5a34;font-weight:700;font-size:16px;padding:10px 12px;border-radius:10px;border:3px solid #b99a63;text-align:left;word-break:break-all}
+.camb.on{background:linear-gradient(#ffb23a,#f39c1f);color:#3b2410;border-color:#7a4a22}
+#camTip{font-size:14px;font-weight:700;color:#8a6a4a;text-align:center;margin-top:8px;min-height:18px}
+#tutCamBtn{color:#7a4a22;font-size:15px;display:block;margin:8px auto 0}
 .vrow{display:flex;align-items:center;gap:10px;margin:14px 0}
 .vl{font-size:18px;font-weight:900;width:92px;flex:none}
 .vv{font-size:18px;width:52px;text-align:right;flex:none;color:#d9531a}

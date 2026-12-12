@@ -121,12 +121,63 @@ function camLoop(){
  sentAC=AC&&AC.state==='running'?AC.currentTime:null; // 記下這一幀送出時的音訊時間，扣掉辨識運算的延遲
  HD.send({image:v}).then(()=>{busy=false}).catch(()=>{busy=false});
 }
+/* 選鏡頭：電腦常裝有 OBS、Snap Camera 等虛擬攝影機，Chrome 預設可能抓到它而不是實體 webcam。
+   玩家選過的鏡頭存在 localStorage.moleCam（deviceId）；沒選過時，若預設抓到虛擬攝影機就自動改用實體鏡頭 */
+const VIRT_CAM=/virtual|obs|snap ?camera|manycam|xsplit|droidcam|epoccam|nvidia broadcast|camo|vcam|mmhmm|splitcam|iriun|虛擬/i;
+let camStream=null,prevStream=null,camLoopOn=false;
+const camVid=id=>id?{deviceId:{exact:id},width:480,height:360}:{facingMode:'user',width:480,height:360};
+async function openStream(id,fallback){
+ try{return await navigator.mediaDevices.getUserMedia({video:camVid(id),audio:false})}
+ catch(e){if(!id||!fallback)throw e;return navigator.mediaDevices.getUserMedia({video:camVid(''),audio:false})} // 存的鏡頭被拔掉了：改用預設
+}
+async function listCams(){return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}
+const stopSt=st=>{if(st)st.getTracks().forEach(t=>t.stop())};
+const stDev=st=>{const t=st&&st.getVideoTracks()[0];return t?{id:t.getSettings().deviceId,label:t.label}:{}};
+async function useStream(st){stopSt(camStream);camStream=st;const v=$('cam');v.srcObject=st;await v.play()}
 async function startCamera(){
  try{
   if(typeof Hands==='undefined')throw 0;
-  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:480,height:360},audio:false});
-  const v=$('cam');v.srcObject=st;await v.play();$('camMsg').style.display='none';mkHands(12000);camLoop();
- }catch(e){$('camMsg').textContent='鏡頭無法使用，請改用下方按鈕或空白鍵';setG('手動模式')}
+  stopSt(prevStream);prevStream=null;
+  let st=await openStream(localStorage.moleCam||'',true);
+  if(!localStorage.moleCam&&VIRT_CAM.test(stDev(st).label)){
+   const real=(await listCams()).find(d=>d.label&&!VIRT_CAM.test(d.label));
+   if(real){stopSt(st);st=await openStream(real.deviceId,false)}}
+  await useStream(st);$('camMsg').style.display='none';mkHands(12000);if(!camLoopOn){camLoopOn=true;camLoop()}
+ }catch(e){$('camMsg').style.display='';$('camMsg').textContent='鏡頭無法使用，請改用下方按鈕或空白鍵';setG('手動模式')}
 }
+/* 選鏡頭視窗：列出所有鏡頭，點一下就切換並預覽。遊戲鏡頭還沒開時，另開一個暫時的預覽串流，關視窗時停掉 */
+async function renderCams(){
+ const box=$('camList');let cams=[];try{cams=await listCams()}catch(e){}
+ const cur=stDev(camStream||prevStream).id;box.innerHTML='';
+ if(!cams.length){box.textContent='找不到鏡頭，請確認鏡頭已接上';return}
+ cams.forEach((d,i)=>{const b=document.createElement('button');b.className='camb'+(d.deviceId===cur?' on':'');
+  b.textContent=(d.deviceId===cur?'✓ ':'')+(d.label||'鏡頭 '+(i+1))+(VIRT_CAM.test(d.label)?'（虛擬鏡頭）':'');
+  b.onclick=()=>pickCam(d.deviceId);box.appendChild(b)});
+}
+async function pickCam(id){
+ $('camTip').textContent='切換中…';
+ try{
+  const st=await openStream(id,false);localStorage.moleCam=id;
+  if(camStream){await useStream(st);gs='NONE';$('camMsg').style.display='none'}else{stopSt(prevStream);prevStream=st}
+  $('camPrev').srcObject=st;$('camPrev').play().catch(()=>{});$('camTip').textContent='看得到自己的手就可以了';
+ }catch(e){$('camTip').textContent='這個鏡頭打不開，可能正被其他程式使用，請換一個試試'}
+ renderCams();
+}
+async function openCamSel(){
+ $('camOv').classList.remove('hide');$('camList').textContent='正在尋找鏡頭…';$('camTip').textContent='';
+ try{
+  if(!camStream&&!prevStream)prevStream=await openStream(localStorage.moleCam||'',true); // 先取得鏡頭權限，才看得到鏡頭名稱
+  $('camPrev').srcObject=camStream||prevStream;$('camPrev').play().catch(()=>{});
+ }catch(e){$('camTip').textContent='無法開啟鏡頭，請確認瀏覽器已允許使用鏡頭'}
+ renderCams();
+}
+function closeCamSel(){
+ $('camOv').classList.add('hide');$('camPrev').srcObject=null;
+ if(window._camTried&&!camStream)startCamera(); // 遊戲鏡頭之前開失敗：用剛選的鏡頭再試一次
+ else{stopSt(prevStream);prevStream=null}
+}
+document.querySelectorAll('.camOpen').forEach(b=>b.onclick=openCamSel);
+$('camDone').onclick=closeCamSel;
+if(navigator.mediaDevices)navigator.mediaDevices.addEventListener('devicechange',()=>{if(shown('camOv'))renderCams()});
 $('sensBtn').onclick=()=>{sens={low:'mid',mid:'high',high:'low'}[sens];$('sensLbl').textContent={low:'低',mid:'中',high:'高'}[sens]};
 

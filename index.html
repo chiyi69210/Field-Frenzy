@@ -23,7 +23,7 @@
 <div id="coverBot"><div id="rules">跟著節拍數 1～8，<b style="color:#d9531a">第 8 拍「噠」</b>時握拳抓鼠！<br>先練習一次，再跟著音樂玩</div>
 <div id="diffRow"><span>難度</span><button class="dfb" data-d="easy">容易</button><button class="dfb" data-d="normal">普通</button></div>
 <div id="modeRow"><span>玩法</span><button class="mdb" data-m="basic">基本<small>只握拳</small></button><button class="mdb" data-m="adv">進階<small>＋第 4 拍翻掌</small></button></div>
-<div id="metRow"><span>節拍器</span><button class="mtb" data-m="1">開</button><button class="mtb" data-m="0">關</button><button class="volOpen" id="volBtn">🔊 音量</button></div>
+<div id="metRow"><span>節拍器</span><button class="mtb" data-m="1">開</button><button class="mtb" data-m="0">關</button><button class="volOpen" id="volBtn">🔊 音量</button><button class="camOpen" id="camBtn">📷 鏡頭</button></div>
 <div id="spdRow"><span>速度</span><button class="spb" data-s="0.8">慢速<small>0.8×</small></button><button class="spb" data-s="1">正常<small>1×</small></button><button class="spb" data-s="1.5">快速<small>1.5×</small></button></div>
 <button class="big" id="startBtn">▶ 開始遊戲</button>
 <div id="devPanel"><div id="devBar" style="color:#4fc3f7">🛠 開發者模式已開啟　<button id="devOut" style="text-decoration:underline">退出</button></div>
@@ -42,8 +42,14 @@
 <div class="vrow"><span class="vl">✨ 音效</span><input type="range" min="0" max="100" step="5" data-k="sfx"><b class="vv"></b></div>
 <div id="volTip"></div></div>
 <button class="big" id="volDone">✓ 好了</button></div>
+<!-- 選鏡頭：封面與練習說明畫面共用 -->
+<div class="ov hide" id="camOv"><div class="tcard" id="camCard"><div class="tt">📷 選擇鏡頭</div>
+<video id="camPrev" playsinline muted></video>
+<div id="camList"></div>
+<div id="camTip"></div></div>
+<button class="big" id="camDone">✓ 好了</button></div>
 <div class="ov" id="tapOv"><div id="tapTxt">👆 點一下畫面開始</div><div id="tapSub">（或按任意鍵）</div></div>
-<div class="ov hide" id="tutOv"><div class="tcard"><div class="tBig">跟著節奏數到 <b>8</b> 握拳！</div><div class="tBig go" id="tutL2">揮手三秒開始練習吧！</div><div id="tutCam" class="tc">正在開啟鏡頭…</div></div>
+<div class="ov hide" id="tutOv"><div class="tcard"><div class="tBig">跟著節奏數到 <b>8</b> 握拳！</div><div class="tBig go" id="tutL2">揮手三秒開始練習吧！</div><div id="tutCam" class="tc">正在開啟鏡頭…</div><button class="lnk camOpen" id="tutCamBtn">📷 鏡頭不對？換一個</button></div>
 <button class="big" id="tutGo">▶ 開始練習</button><div id="tutWave" style="display:contents"><div class="tAlt" id="tutAlt">也可以按<b>空白鍵</b></div><div class="waveBox"><div class="waveBar"><div class="waveFill"></div></div><div class="waveLbl">👋 揮手進度</div></div></div><button class="big" id="tutSkip" style="background:#4fc3f7;font-size:17px;padding:10px 20px">跳過練習（沿用上次的調整）</button><button class="lnk" id="tutBack">← 回到首頁</button></div>
 <div class="ov hide" id="tutFlipOv"><div class="tcard"><div class="tBig">數到 <b class="fl">4</b> 翻手掌！</div><div class="tBig">數到 <b>8</b> 握拳！</div><div class="tBig go" id="tfL2">揮手三秒繼續練習吧！</div></div>
 <button class="big" id="tfGo">▶ 繼續練習</button><div class="tAlt" id="tfAlt">也可以按<b>空白鍵</b></div><div class="waveBox"><div class="waveBar"><div class="waveFill"></div></div><div class="waveLbl">👋 揮手進度</div></div><button class="lnk" id="tfBack">← 回到首頁</button></div>
