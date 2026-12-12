@@ -19,21 +19,15 @@ function makeResultCanvas(){
  txt('節拍分',650,250,42,'#7a4a22',900);txt(String(S.score),650,335,116,'#d9531a',900);txt('/ 100',830,372,32,'#9a7a5a');
  const st=starsOf(S.sd),tiles=[[adv()?'完成':'抓到',`${S.hit} / ${S.tg}`,'次'],['穩定度','★'.repeat(st)+'☆'.repeat(5-st),S.sd==null?'':`誤差約 ±${S.sd} 毫秒`],['整體節奏',tempoTxt(S.mean),S.mean==null||Math.abs(S.mean)<=40?'':`${Math.abs(S.mean)} 毫秒`]];
  tiles.forEach((t,i)=>{const x=80+i*313;panel(x,440,294,150);txt(t[0],x+147,475,34,'#7a4a22',900);txt(t[1],x+147,527,t[1].includes('★')?42:50,t[1].includes('★')?'#e8a10c':'#d9531a',900);txt(t[2],x+147,567,24,'#8a6a4a')});
- panel(80,615,920,200); // 手指彎曲度
- if(S.flex4==null){txt('手指彎曲度',W/2,655,34,'#7a4a22',900);txt('這次沒有用鏡頭手勢，沒有手指資料',W/2,730,30,'#8a6a4a')}
- else{txt(`手指彎曲度　四指平均 ${S.flexPct}%`,W/2,650,34,'#7a4a22',900);txt('（和完整握拳相比）',W/2,682,22,'#8a6a4a');
-  S.flex.forEach((d,i)=>{const cx_=80+920/5*(i+.5),pc=Math.min(100,Math.round(d/FNORM[i]*100)),bx=cx_-60,bw=120,by=725,bh=26;
-   txt(pc+'%',cx_,708,28,'#d9531a',900);c.fillStyle='#eadcc0';rr(c,bx,by,bw,bh,13);c.fill();
-   const gg=c.createLinearGradient(bx,0,bx+bw,0);gg.addColorStop(0,'#8fe06a');gg.addColorStop(1,'#3f9f45');c.fillStyle=gg;if(pc>0){rr(c,bx,by,Math.max(bh,bw*pc/100),bh,13);c.fill()}
-   txt(FNAME[i],cx_,785,28,'#7a4a22',900)})}
- panel(80,840,920,290);txt('每一次握拳的時間',W/2,877,34,'#7a4a22',900);
- const X0=190,X1=960,Y0=905,Y1=1040,YC=(Y0+Y1)/2,sc=(Y1-Y0)/2/400;
+ /* 手指彎曲度不放在成績圖：玩家看到百分比容易灰心，且鏡頭角度會影響數值；完整數據仍在治療師 Excel 報表。空出的位置讓握拳時間圖變高，點比較分得開 */
+ panel(80,615,920,515);txt('每一次握拳的時間',W/2,652,34,'#7a4a22',900);
+ const X0=190,X1=960,Y0=690,Y1=1040,YC=(Y0+Y1)/2,sc=(Y1-Y0)/2/400;
  c.fillStyle='rgba(88,185,71,.22)';c.fillRect(X0,YC-100*sc,X1-X0,200*sc);c.strokeStyle='rgba(122,74,34,.35)';c.lineWidth=2;c.beginPath();c.moveTo(X0,YC);c.lineTo(X1,YC);c.stroke();
  txt('晚',150,Y0+12,30,'#8a6a4a',900);txt('剛好',145,YC,26,'#3f9a45',900);txt('早',150,Y1-12,30,'#8a6a4a',900);
  S.R.forEach(r=>{const x=X0+(r.o-.5)/S.tg*(X1-X0);if(r.e==null){c.strokeStyle='#a89a8a';c.lineWidth=4;c.beginPath();c.moveTo(x-8,Y1+14);c.lineTo(x+8,Y1+30);c.moveTo(x+8,Y1+14);c.lineTo(x-8,Y1+30);c.stroke();return}
   const y=YC-Math.max(-400,Math.min(400,r.e*1000))*sc,col=r.k==='P'?'#ffc83a':r.k==='G'?'#58b947':'#e8473d';
   if(r.kind==='翻掌'){c.beginPath();c.moveTo(x,y-12);c.lineTo(x+11,y);c.lineTo(x,y+12);c.lineTo(x-11,y);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle='#1f5f9f';c.stroke()}else circ(c,x,y,10,col,'#5a3a1c',2.5)});
- if(adv())txt('● 握拳　◆ 翻掌',X1,877,22,'#5a7a9a',700,'right');
+ if(adv())txt('● 握拳　◆ 翻掌',X1,652,22,'#5a7a9a',700,'right');
  [['#ffc83a','完美'],['#58b947','不錯'],['#e8473d','加油'],[null,'沒偵測到']].forEach(([col,t],i)=>{const x=300+i*150;if(col)circ(c,x,1100,9,col,'#5a3a1c',2.5);else{c.strokeStyle='#a89a8a';c.lineWidth=4;c.beginPath();c.moveTo(x-7,1093);c.lineTo(x+7,1107);c.moveTo(x+7,1093);c.lineTo(x-7,1107);c.stroke()}txt(t,x+16,1101,24,'#8a6a4a',700,'left')});
  c.save();c.translate(445,1300);c.scale(1.1,1.1);drawMoleFront(c,.3);c.restore();c.save();c.translate(635,1300);c.scale(1.1,1.1);drawFarmerFront(c,.3);c.restore();
  txt(`難度：${diff==='easy'?'容易':'普通'}　速度：${SPD[String(rate)]}`,W/2,1333,24,'#2f5a2a');
