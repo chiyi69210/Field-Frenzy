@@ -105,7 +105,7 @@ body.ended #catchBtn{visibility:hidden}
 .camb{background:#e9d9b4;color:#7a5a34;font-weight:700;font-size:16px;padding:10px 12px;border-radius:10px;border:3px solid #b99a63;text-align:left;word-break:break-all}
 .camb.on{background:linear-gradient(#ffb23a,#f39c1f);color:#3b2410;border-color:#7a4a22}
 #camTip{font-size:14px;font-weight:700;color:#8a6a4a;text-align:center;margin-top:8px;min-height:18px}
-#tutCamBtn{color:#7a4a22;font-size:15px;display:block;margin:8px auto 0}
+#tutOv #tutCamBtn{color:#7a4a22;font-size:15px;display:block;margin:8px auto 0}
 .vrow{display:flex;align-items:center;gap:10px;margin:14px 0}
 .vl{font-size:18px;font-weight:900;width:92px;flex:none}
 .vv{font-size:18px;width:52px;text-align:right;flex:none;color:#d9531a}
