@@ -79,7 +79,8 @@ $('calBtn').onclick=()=>{cal=[];calUntil=performance.now()+2000;calF=null};
    辨識偶爾會漏掉幾幀，所以 0.6 秒內短暫沒認到只暫停進度、不歸零；每幀最多算 0.25 秒，幀率低的裝置也一樣是約 3 秒 */
 const THUMB_NEED=3000,THUMB_GRACE=600;
 let th={acc:0,lastT:0,okT:0};
-function thumbOv(){return !$('tutOv').classList.contains('hide')?'tutOv':!$('tutFlipOv').classList.contains('hide')&&now()-tfShownAt>1?'tutFlipOv':!$('tutDoneOv').classList.contains('hide')&&now()-tdShownAt>1?'tutDoneOv':null}
+// 選鏡頭視窗開著時不算比讚：玩家在預覽畫面裡舉手對鏡頭，不該意外開始練習
+function thumbOv(){if(!$('camOv').classList.contains('hide'))return null;return !$('tutOv').classList.contains('hide')?'tutOv':!$('tutFlipOv').classList.contains('hide')&&now()-tfShownAt>1?'tutFlipOv':!$('tutDoneOv').classList.contains('hide')&&now()-tdShownAt>1?'tutDoneOv':null}
 function thumbGo(){const o=thumbOv();thumbReset();if(o==='tutOv')startTutorial();else if(o==='tutFlipOv')continueTutorial();else if(o==='tutDoneOv')tdPrimary().click()}
 function thumbReset(){th.acc=0;th.okT=0;thumbUI()}
 function thumbUI(){document.querySelectorAll('.thumbFill').forEach(e=>e.style.width=Math.min(100,th.acc/THUMB_NEED*100)+'%');

@@ -36,6 +36,8 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 #cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0006;font:800 130px Fredoka,sans-serif;color:#ffe45c;-webkit-text-stroke:8px #5a2a0a;paint-order:stroke fill;z-index:15;pointer-events:none}
 .ov{position:absolute;inset:0;z-index:20;background:rgba(14,18,40,.84);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;overflow:auto}
 .ov.hide{display:none}
+/* 選鏡頭視窗會從練習說明畫面打開，要蓋在其他覆蓋層上面；它在 HTML 裡排在 tutOv 前面，不設 z-index 會被蓋住、按不到 */
+#camOv{z-index:30}
 .big{background:linear-gradient(#ffb23a,#f39c1f);color:#3b2410;font-weight:700;font-size:24px;padding:12px 40px;border-radius:18px;border:4px solid #fff3d6;box-shadow:0 5px 0 #a86408}
 .big:active{transform:translateY(4px);box-shadow:0 1px 0 #a86408}
 #recbox{display:none;position:absolute;left:0;right:0;bottom:100px;z-index:10;width:100%;height:60px;font-size:12px;background:#000c;color:#0f0}
