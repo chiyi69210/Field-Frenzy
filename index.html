@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="css/style.css?v=20261212b">
+<link rel="stylesheet" href="css/style.css?v=20261212c">
 </head>
 <body><div id="app">
 <!-- 頂部：視訊（左）＋ 三個狀態方塊（右） -->
@@ -49,11 +49,11 @@
 <div id="camTip"></div></div>
 <button class="big" id="camDone">✓ 好了</button></div>
 <div class="ov" id="tapOv"><div id="tapTxt">👆 點一下畫面開始</div><div id="tapSub">（或按任意鍵）</div></div>
-<div class="ov hide" id="tutOv"><div class="tcard"><div class="tBig">跟著節奏數到 <b>8</b> 握拳！</div><div class="tBig go" id="tutL2">揮手三秒開始練習吧！</div><div id="tutCam" class="tc">正在開啟鏡頭…</div><button class="lnk camOpen" id="tutCamBtn">📷 鏡頭不對？換一個</button></div>
-<button class="big" id="tutGo">▶ 開始練習</button><div id="tutWave" style="display:contents"><div class="tAlt" id="tutAlt">也可以按<b>空白鍵</b></div><div class="waveBox"><div class="waveBar"><div class="waveFill"></div></div><div class="waveLbl">👋 揮手進度</div></div></div><button class="big" id="tutSkip" style="background:#4fc3f7;font-size:17px;padding:10px 20px">跳過練習（沿用上次的調整）</button><button class="lnk" id="tutBack">← 回到首頁</button></div>
-<div class="ov hide" id="tutFlipOv"><div class="tcard"><div class="tBig">數到 <b class="fl">4</b> 翻手掌！</div><div class="tBig">數到 <b>8</b> 握拳！</div><div class="tBig go" id="tfL2">揮手三秒繼續練習吧！</div></div>
-<button class="big" id="tfGo">▶ 繼續練習</button><div class="tAlt" id="tfAlt">也可以按<b>空白鍵</b></div><div class="waveBox"><div class="waveBar"><div class="waveFill"></div></div><div class="waveLbl">👋 揮手進度</div></div><button class="lnk" id="tfBack">← 回到首頁</button></div>
-<div class="ov hide" id="tutDoneOv"><div class="tcard"><div class="tt" id="tdT"></div><div class="tx" id="tdX"></div></div><button class="big" id="tdGo">▶ 開始遊戲</button><button class="big" id="tdAgain" style="background:#8bd;font-size:18px;padding:10px 24px">再練一次</button><div id="tdWave" style="display:contents"><div class="tAlt">也可以按<b>空白鍵</b>，或對鏡頭<b>揮揮手 3 秒</b></div><div class="waveBox"><div class="waveBar"><div class="waveFill"></div></div><div class="waveLbl">👋 揮手進度</div></div></div></div>
+<div class="ov hide" id="tutOv"><div class="tcard"><div class="tBig">跟著節奏數到 <b>8</b> 握拳！</div><div class="tBig go" id="tutL2">比讚三秒開始練習吧！</div><div id="tutCam" class="tc">正在開啟鏡頭…</div><button class="lnk camOpen" id="tutCamBtn">📷 鏡頭不對？換一個</button></div>
+<button class="big" id="tutGo">▶ 開始練習</button><div id="tutThumb" style="display:contents"><div class="tAlt" id="tutAlt">也可以按<b>空白鍵</b></div><div class="thumbBox"><div class="thumbBar"><div class="thumbFill"></div></div><div class="thumbLbl">👍 比讚進度</div></div></div><button class="big" id="tutSkip" style="background:#4fc3f7;font-size:17px;padding:10px 20px">跳過練習（沿用上次的調整）</button><button class="lnk" id="tutBack">← 回到首頁</button></div>
+<div class="ov hide" id="tutFlipOv"><div class="tcard"><div class="tBig">數到 <b class="fl">4</b> 翻手掌！</div><div class="tBig">數到 <b>8</b> 握拳！</div><div class="tBig go" id="tfL2">比讚三秒繼續練習吧！</div></div>
+<button class="big" id="tfGo">▶ 繼續練習</button><div class="tAlt" id="tfAlt">也可以按<b>空白鍵</b></div><div class="thumbBox"><div class="thumbBar"><div class="thumbFill"></div></div><div class="thumbLbl">👍 比讚進度</div></div><button class="lnk" id="tfBack">← 回到首頁</button></div>
+<div class="ov hide" id="tutDoneOv"><div class="tcard"><div class="tt" id="tdT"></div><div class="tx" id="tdX"></div></div><button class="big" id="tdGo">▶ 開始遊戲</button><button class="big" id="tdAgain" style="background:#8bd;font-size:18px;padding:10px 24px">再練一次</button><div id="tdThumb" style="display:contents"><div class="tAlt">也可以按<b>空白鍵</b>，或對鏡頭<b>比讚 3 秒</b></div><div class="thumbBox"><div class="thumbBar"><div class="thumbFill"></div></div><div class="thumbLbl">👍 比讚進度</div></div></div></div>
 <div id="edOv">
 <div class="er"><b style="font-size:17px;flex:1">🛠 譜面編輯器</b><button class="eb red" style="flex:none;padding:8px 14px" onclick="edClose()">✕ 返回</button></div>
 <div style="font-size:12px;color:#bcd">點波形＝移動播放線（或開啟「點波形新增」直接加拍點）　點紅線＝選取　拖紅線＝移動　<span style="color:#f66">紅線 = 第 7 拍抓捕點</span>，播放時每個紅線會有「滴」聲，方便對拍。</div>
@@ -73,18 +73,18 @@
 
 <!-- 程式：依序載入，順序不可調換（後面的檔案會用到前面定義的變數） -->
 <!-- ?v= 是版本號：GitHub Pages 會讓瀏覽器快取 CSS/JS 約 10 分鐘，每次發布前要把所有 ?v= 一起改成新值，玩家才會拿到新檔 -->
-<script src="js/core.js?v=20261212b"></script>
-<script src="js/gesture.js?v=20261212b"></script>
-<script src="js/audio.js?v=20261212b"></script>
-<script src="js/judge.js?v=20261212b"></script>
-<script src="js/metronome.js?v=20261212b"></script>
-<script src="js/render.js?v=20261212b"></script>
-<script src="js/ending.js?v=20261212b"></script>
-<script src="js/flow.js?v=20261212b"></script>
-<script src="js/celebrate.js?v=20261212b"></script>
-<script src="js/report.js?v=20261212b"></script>
-<script src="js/bgm.js?v=20261212b"></script>
-<script src="js/editor.js?v=20261212b"></script>
-<script src="js/dev.js?v=20261212b"></script>
-<script src="js/main.js?v=20261212b"></script>
+<script src="js/core.js?v=20261212c"></script>
+<script src="js/gesture.js?v=20261212c"></script>
+<script src="js/audio.js?v=20261212c"></script>
+<script src="js/judge.js?v=20261212c"></script>
+<script src="js/metronome.js?v=20261212c"></script>
+<script src="js/render.js?v=20261212c"></script>
+<script src="js/ending.js?v=20261212c"></script>
+<script src="js/flow.js?v=20261212c"></script>
+<script src="js/celebrate.js?v=20261212c"></script>
+<script src="js/report.js?v=20261212c"></script>
+<script src="js/bgm.js?v=20261212c"></script>
+<script src="js/editor.js?v=20261212c"></script>
+<script src="js/dev.js?v=20261212c"></script>
+<script src="js/main.js?v=20261212c"></script>
 </body></html>
