@@ -15,6 +15,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 #top{height:25%;display:flex;gap:8px;padding:8px;background:linear-gradient(#34343b,#222228);border-bottom:3px solid #101015;box-sizing:border-box}
 #vidwrap{position:relative;flex:1;border-radius:18px;overflow:hidden;background:#16264a;border:3px solid #0d0d12;box-shadow:inset 0 0 0 2px #4a5a8a}
 #cam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+#handCv{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none} /* 手部骨架：跟鏡頭畫面一樣左右鏡像 */
 #camMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;padding:8px;color:#ffe9a8;font-weight:700}
 #tiles{width:21%;display:flex;flex-direction:column;gap:6px}
 .tile{flex:1;border-radius:12px;border:3px solid #101015;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:12px;line-height:1.15;text-align:center;background:#4b4f60;color:#fff;box-shadow:0 3px 0 #101015;padding:0;min-height:0}

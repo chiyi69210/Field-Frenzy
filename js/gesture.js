@@ -43,6 +43,7 @@ function checkThumbs(res){
    鎖定的手短暫消失時，若畫面上只剩一隻離很遠的手，先當作沒偵測到，不要立刻換手 */
 const HAND_JUMP=.3,HAND_KEEP=800;
 let hLock={x:0,y:0,t:0};
+let lastPick=-1; // 這一幀鎖定的手（畫骨架用）
 function pickHand(res){
  const hs=res.multiHandLandmarks||[],nw=performance.now(),a=($('cam').videoWidth||4)/($('cam').videoHeight||3);
  if(!hs.length)return -1;
@@ -54,10 +55,28 @@ function pickHand(res){
   if(v<bv){bv=v;best=i}});
  if(fresh&&bv>HAND_JUMP)return -1; // 只看到別的手：當作玩家的手暫時沒偵測到
  const c=ctr(hs[best]);hLock={x:c.x,y:c.y,t:nw};return best}
+/* 在鏡頭畫面上畫手部骨架：讓玩家看得到「手有被認到」，也看得出鎖定的是哪隻手。
+   鎖定的手：張開綠色、握拳橘色；另一隻手畫成淡灰色，表示沒有在判斷它。
+   鏡頭畫面用 object-fit:cover 會裁邊，所以座標要換算成同樣的裁切 */
+const HAND_BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function drawHands(res,pi){
+ const cv=$('handCv'),v=$('cam');if(!cv)return;
+ const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const hs=(res&&res.multiHandLandmarks)||[];if(!hs.length||!W||!H)return;
+ const vw=v.videoWidth||4,vh=v.videoHeight||3,sc=Math.max(W/vw,H/vh),ox=(W-vw*sc)/2,oy=(H-vh*sc)/2;
+ const P=p=>[ox+p.x*vw*sc,oy+p.y*vh*sc],lw=Math.max(1.5,Math.min(W,H)/90);
+ g.lineCap='round';g.lineJoin='round';
+ hs.forEach((L,i)=>{const me=i===pi,col=!me?'rgba(200,200,200,.45)':gs==='CLOSED'?'#ffa630':'#4dff8a';
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=me?lw:lw*.7;g.beginPath();
+  for(const[a,b]of HAND_BONES){const A=P(L[a]),B=P(L[b]);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();
+  if(me){g.fillStyle='#fff';for(const p of L){const q=P(p);g.beginPath();g.arc(q[0],q[1],lw*.9,0,7);g.fill()}}});
+}
 function onHands(res){
  checkThumbs(res);
  {const nw=performance.now();thumbFeed(!!thumbOv()&&(res.multiHandLandmarks||[]).some((H,i)=>thumbsUpOf(H,res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[i],($('cam').videoWidth||4)/($('cam').videoHeight||3))),nw)}
- const pi=pickHand(res),L=pi<0?null:res.multiHandLandmarks[pi],g=$('gstate');
+ const pi=lastPick=pickHand(res),L=pi<0?null:res.multiHandLandmarks[pi],g=$('gstate');
  if(!L){gs='NONE';palmSide=0;fistPend=null;frameWarn='';setG('未偵測到手');waveFeed(null,null,performance.now());return}
  const a=($('cam').videoWidth||4)/($('cam').videoHeight||3),w=L[0],m=L[9];
  const cx=(w.x+m.x)/2*a,cy=(w.y+m.y)/2;let s=0;
@@ -136,7 +155,7 @@ function mkHands(grace){
  try{if(HD)HD.close()}catch(e){}
  HD=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
  HD.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.4,minTrackingConfidence:.4}); // 稍微放寬，手背朝鏡頭時比較不會跟丟
- HD.onResults(r=>{lastRes=performance.now();try{onHands(r)}catch(e){}});
+ HD.onResults(r=>{lastRes=performance.now();try{onHands(r)}catch(e){}try{drawHands(r,lastPick)}catch(e){}});
  busy=false;lastRes=performance.now()+grace;
 }
 /* 手部辨識是最耗電的部分：封面、暫停、編輯器時不跑；說明畫面與結算畫面每秒 20 次；
@@ -150,9 +169,9 @@ function camRate(){
 let camIdle=true,camResume=0;
 function camLoop(){
  requestAnimationFrame(camLoop);const r=camRate(),n=performance.now();
- if(!r){camIdle=true;return}if(camIdle){camIdle=false;camResume=n} // 剛恢復：給辨識一點時間，不要誤以為卡住
+ if(!r){if(!camIdle)try{drawHands(null,-1)}catch(e){}camIdle=true;return}if(camIdle){camIdle=false;camResume=n} // 剛恢復：給辨識一點時間，不要誤以為卡住
  if(!frameDue(camSt,r))return;const v=$('cam');if(v.readyState<2)return;
- if(n-Math.max(lastRes,camResume)>2500&&n-lastRebuild>3000){lastRebuild=n;gs='NONE';setG('鏡頭重新連線中…');mkHands(5000);return}
+ if(n-Math.max(lastRes,camResume)>2500&&n-lastRebuild>3000){lastRebuild=n;gs='NONE';drawHands(null,-1);setG('鏡頭重新連線中…');mkHands(5000);return}
  if(busy)return;busy=true;
  sentAC=AC&&AC.state==='running'?AC.currentTime:null; // 記下這一幀送出時的音訊時間，扣掉辨識運算的延遲
  HD.send({image:v}).then(()=>{busy=false}).catch(()=>{busy=false});
