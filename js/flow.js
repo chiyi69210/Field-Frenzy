@@ -6,7 +6,7 @@ function resetRun(){judged=chart.map(()=>false);makeFlips();score=combo=maxCombo
 let camChk=null,tdShownAt=0,tfShownAt=0;
 const camFail=()=>$('camMsg').style.display!=='none'&&/無法/.test($('camMsg').textContent);
 const tdPrimary=()=>$('tdAgain').classList.contains('primary')?$('tdAgain'):$('tdGo');
-setInterval(()=>{const fail=camFail(),nh=document.body.classList.contains('endshow')?2:1;if(HD&&HD._nh!==nh){try{HD.setOptions({maxNumHands:nh});HD._nh=nh}catch(e){}}document.body.classList.toggle('camok',!!window._camTried&&!fail&&$('camMsg').style.display==='none');
+setInterval(()=>{const fail=camFail();document.body.classList.toggle('camok',!!window._camTried&&!fail&&$('camMsg').style.display==='none');
  document.querySelectorAll('.thumbBox').forEach(e=>e.style.display=fail?'none':'');
  $('tutL2').textContent=fail?'按「開始練習」開始吧！':'比讚三秒開始練習吧！'; // 鏡頭不能用就無法比讚，改提示按按鈕
  $('tfL2').textContent=fail?'按「繼續練習」繼續吧！':'比讚三秒繼續練習吧！';

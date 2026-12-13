@@ -36,16 +36,34 @@ function checkThumbs(res){
   const st=thumbSt[key]||(thumbSt[key]={t0:0,last:0});
   if(thumbsUpOf(L,res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[i],a)){if(!st.t0)st.t0=nw;if(nw-st.t0>200&&nw-st.last>700){st.last=nw;spawnLike()}}else st.t0=0});
  for(const k in thumbSt)if(!seen[k])thumbSt[k].t0=0}
+/* 第二隻手入鏡：只偵測 1 隻手時，玩家握拳那一刻手的特徵變弱、辨識重新找手，常會改抓到旁邊張開的另一隻手，
+   於是握拳變成「張開」、還可能誤判翻掌。所以改成最多偵測 2 隻手，再「鎖定」玩家正在用的那隻：
+   選離上一幀位置最近的手；剛開始（或跟丟超過 0.8 秒）才選畫面中最大的手（通常是舉到鏡頭前那隻）。
+   不用左右手標籤判斷，因為翻成手背時 MediaPipe 常把左右手弄反。
+   鎖定的手短暫消失時，若畫面上只剩一隻離很遠的手，先當作沒偵測到，不要立刻換手 */
+const HAND_JUMP=.3,HAND_KEEP=800;
+let hLock={x:0,y:0,t:0};
+function pickHand(res){
+ const hs=res.multiHandLandmarks||[],nw=performance.now(),a=($('cam').videoWidth||4)/($('cam').videoHeight||3);
+ if(!hs.length)return -1;
+ const ctr=L=>({x:(L[0].x+L[9].x)/2*a,y:(L[0].y+L[9].y)/2}),fresh=hLock.t&&nw-hLock.t<HAND_KEEP;
+ let best=-1,bv=1e9;
+ hs.forEach((L,i)=>{const c=ctr(L);let v;
+  if(fresh)v=Math.hypot(c.x-hLock.x,c.y-hLock.y);
+  else{let x0=9,x1=-9,y0=9,y1=-9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}v=-Math.max((x1-x0)*a,y1-y0)}
+  if(v<bv){bv=v;best=i}});
+ if(fresh&&bv>HAND_JUMP)return -1; // 只看到別的手：當作玩家的手暫時沒偵測到
+ const c=ctr(hs[best]);hLock={x:c.x,y:c.y,t:nw};return best}
 function onHands(res){
  checkThumbs(res);
  {const nw=performance.now();thumbFeed(!!thumbOv()&&(res.multiHandLandmarks||[]).some((H,i)=>thumbsUpOf(H,res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[i],($('cam').videoWidth||4)/($('cam').videoHeight||3))),nw)}
- const L=res.multiHandLandmarks&&res.multiHandLandmarks[0],g=$('gstate');
+ const pi=pickHand(res),L=pi<0?null:res.multiHandLandmarks[pi],g=$('gstate');
  if(!L){gs='NONE';palmSide=0;fistPend=null;frameWarn='';setG('未偵測到手');waveFeed(null,null,performance.now());return}
  const a=($('cam').videoWidth||4)/($('cam').videoHeight||3),w=L[0],m=L[9];
  const cx=(w.x+m.x)/2*a,cy=(w.y+m.y)/2;let s=0;
  for(const p of L)s+=Math.hypot(p.x*a-cx,p.y-cy);
  const R=(s/L.length)/(Math.hypot((m.x-w.x)*a,m.y-w.y)||1e-6),nw=performance.now();
- const WL=res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[0],has3D=!!(WL&&WL.length===21),FX=fingerFlex(has3D?WL:L.map(p=>({x:p.x*a,y:p.y,z:(p.z||0)*a}))),F4=(FX[1]+FX[2]+FX[3]+FX[4])/4;
+ const WL=res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[pi],has3D=!!(WL&&WL.length===21),FX=fingerFlex(has3D?WL:L.map(p=>({x:p.x*a,y:p.y,z:(p.z||0)*a}))),F4=(FX[1]+FX[2]+FX[3]+FX[4])/4;
  {let x0=9,x1=-9,y0=9,y1=-9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)} // 手在畫面中的位置與大小
   frameWarn=x0<.01||x1>.99||y0<.01||y1>.99?'手超出畫面':y1-y0>.75||x1-x0>.7?'手太靠近鏡頭':Math.max(x1-x0,y1-y0)<.15?'手離鏡頭太遠':''}
  waveFeed((w.x+m.x)/2,(w.y+m.y)/2,nw);Rs=Rs*.5+R*.5;
@@ -117,7 +135,7 @@ let HD=null,busy=false,lastRes=0,lastRebuild=0,sentAC=null;
 function mkHands(grace){
  try{if(HD)HD.close()}catch(e){}
  HD=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
- HD.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.4,minTrackingConfidence:.4}); // 稍微放寬，手背朝鏡頭時比較不會跟丟
+ HD.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.4,minTrackingConfidence:.4}); // 稍微放寬，手背朝鏡頭時比較不會跟丟
  HD.onResults(r=>{lastRes=performance.now();try{onHands(r)}catch(e){}});
  busy=false;lastRes=performance.now()+grace;
 }
