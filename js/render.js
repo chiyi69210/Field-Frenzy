@@ -207,7 +207,7 @@ function renderWorld(c,W,H,d,o){
  const fa=Math.max(0,1-(n-fx.flashT)/.35);
  if(fa>0){if(fx.vig){const gr=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,`rgba(${fx.flashC},0)`);gr.addColorStop(1,`rgba(${fx.flashC},${fx.flashA*fa})`);c.fillStyle=gr}else c.fillStyle=`rgba(${fx.flashC},${fx.flashA*fa*fa})`;c.fillRect(0,0,W,H)}
  const pp=1+.3*Math.exp(-(n-fx.popT)*9);c.save();c.translate(67,23);c.scale(pp,pp);c.translate(-67,-23);
- if(!tut)pill(c,8,8,118,30,'節拍分 '+score);c.restore(); // 練習關的次數已用大字畫在畫面中間，左上角不再重複顯示
+ if(!tut)pill(c,8,8,118,30,'節拍分 '+shownScore(score,(sess&&sess.diff)||diff));c.restore(); // 練習關的次數已用大字畫在畫面中間，左上角不再重複顯示；容易模式與結算一樣顯示 ×1.5 的分數（score 本身仍是原始分數）
  if(tut&&playing&&o.ts>=0){const nj=tutBase+judged.filter(Boolean).length; // 上方小提示：暖身 → 依這一段要做的動作
   bigText(c,nj<TUT_WARM?'先聽聽看節奏':tutPh===2?'第 4 拍翻掌、第 8 拍握拳！':'第 8 拍「噠」→ 握拳！',W/2,62,21,'#fff','#ffe9a8',1,1)}{const cp=1+.35*Math.exp(-(n-fx.cbT)*9);c.save();c.translate(W-67,23);c.scale(cp,cp);c.translate(-(W-67),-23);pill(c,W-126,8,118,30,'COMBO '+combo,combo>=5?'#d9531a':null);c.restore()}
  if(playing&&o.ts<0)bigText(c,'READY',W/2,H*.2,54,'#fff','#ffe9a8',1,1);

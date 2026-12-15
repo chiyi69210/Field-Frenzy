@@ -69,6 +69,8 @@ body.endshow #tiles,body.endshow #barRow{visibility:hidden}
 #endImg{display:block;flex:0 1 auto;min-height:0;max-width:100%;max-height:calc(100% - 140px);object-fit:contain;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #endCard{background:rgba(255,243,214,.95);color:#5a3a1c;border:3px solid #7a4a22;border-radius:16px;padding:6px 16px;font-weight:700;font-size:15px;line-height:1.5;box-shadow:0 4px 0 #7a4a22}#endCard b.sc{font-size:26px;color:#d9531a}#endCard b.rk{font-size:34px;color:#e8473d}
 #endBot{display:flex;flex-direction:column;align-items:center;gap:10px}#endBtns2{display:flex;gap:8px}
+/* 治療師報表按鈕只在開發者模式顯示：一般玩家不需要；之後由「農友加油站」匯出。開發者模式保留，帳號系統完成前仍可應急匯出 */
+body:not(.dev) #xlsBtn{display:none}
 .mini{background:#fff3d6;color:#5a3a1c;border:3px solid #7a4a22;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px;box-shadow:0 3px 0 #7a4a22}.mini:active{transform:translateY(2px);box-shadow:0 1px 0 #7a4a22}
 #endCard .st{color:#e8a10c;letter-spacing:.05em}#endCard small{font-size:12px;opacity:.75}
 #tutOv,#tutFlipOv,#tutDoneOv{top:30%}
