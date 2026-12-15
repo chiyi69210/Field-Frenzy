@@ -30,6 +30,7 @@ js/                 依下列順序載入（順序寫在 index.html，不可調�
   flow.js           遊戲流程、練習關（含延遲校準）
   celebrate.js      結算彩帶、紙花
   report.js         成績圖、治療師 Excel 報表（失敗時改存 CSV）
+  photo.js          成績圖大頭照：遊戲中存候選照片，結束後用臉部辨識挑一張、戴上農夫帽（照片不上傳）
   bgm.js            封面背景音樂
   editor.js         譜面編輯器（開發者模式）
   dev.js            開發者模式（標題連點 7 次 + 密碼，密碼在 DEV_PIN）
