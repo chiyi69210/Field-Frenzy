@@ -92,6 +92,10 @@ function stats(R,X){
   ...flexStats(resp),grip:r0(avg(G)),score:tg?Math.round(R.reduce((a,r)=>a+r.pts,0)/tg):0}
 }
 const rankOf=sc=>sc>=85?'S':sc>=70?'A':sc>=50?'B':'C';
+/* 容易模式：玩家看到的最終節拍分乘上 1.5 倍（鼓勵用，上限 100，因為畫面寫「/ 100」）。
+   只改「顯示」：治療師報表保留原始分數，並另列加成後的分數，避免前後比較時混淆 */
+const EASY_BONUS=1.5;
+const shownScore=(raw,d)=>d==='easy'?Math.min(100,Math.round(raw*EASY_BONUS)):raw;
 const starsOf=sd=>sd==null?0:sd<60?5:sd<90?4:sd<130?3:sd<180?2:1;
 const tempoTxt=m=>m==null?'—':Math.abs(m)<=40?'剛剛好':m<0?(m<-120?'偏早':'稍微偏早'):(m>120?'偏晚':'稍微偏晚');
 let endTimer=null,resultCv=null;

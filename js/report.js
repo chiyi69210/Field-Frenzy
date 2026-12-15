@@ -14,9 +14,9 @@ function makeResultCanvas(){
  bigText(c,'田園大追捕',W/2,92,88,'#fff0a0','#ea6a12',1,1);
  txt(`${fmtDate((sess&&sess.date)||new Date())}　節拍練習成績`,W/2,165,32,'#4a3a2a');
  panel(80,200,920,215);
- const rk=rankOf(S.score),rc={S:['#ffe45c','#ff9a2e'],A:['#ff8fa3','#e8473d'],B:['#8fd8ff','#3a8fd9'],C:['#c9e8a8','#58b947']}[rk];
+ const dShow=(sess&&sess.diff)||diff,shown=shownScore(S.score,dShow),rk=rankOf(shown),rc={S:['#ffe45c','#ff9a2e'],A:['#ff8fa3','#e8473d'],B:['#8fd8ff','#3a8fd9'],C:['#c9e8a8','#58b947']}[rk]; // 成績圖給玩家看：分數與評價都用加成後的分數
  g=c.createLinearGradient(0,222,0,392);g.addColorStop(0,rc[0]);g.addColorStop(1,rc[1]);circ(c,245,307,85,g,'#7a4a22',6);bigText(c,rk,245,314,118,'#fff','#fff7d6',1,1);
- txt('節拍分',650,250,42,'#7a4a22',900);txt(String(S.score),650,335,116,'#d9531a',900);txt('/ 100',830,372,32,'#9a7a5a');
+ txt('節拍分',650,250,42,'#7a4a22',900);txt(String(shown),650,335,116,'#d9531a',900);txt('/ 100',830,372,32,'#9a7a5a');
  const st=starsOf(S.sd),tiles=[[adv()?'完成':'抓到',`${S.hit} / ${S.tg}`,'次'],['穩定度','★'.repeat(st)+'☆'.repeat(5-st),S.sd==null?'':`誤差約 ±${S.sd} 毫秒`],['整體節奏',tempoTxt(S.mean),S.mean==null||Math.abs(S.mean)<=40?'':`${Math.abs(S.mean)} 毫秒`]];
  tiles.forEach((t,i)=>{const x=80+i*313;panel(x,440,294,150);txt(t[0],x+147,475,34,'#7a4a22',900);txt(t[1],x+147,527,t[1].includes('★')?42:50,t[1].includes('★')?'#e8a10c':'#d9531a',900);txt(t[2],x+147,567,24,'#8a6a4a')});
  /* 手指彎曲度不放在成績圖：玩家看到百分比容易灰心，且鏡頭角度會影響數值；完整數據仍在治療師 Excel 報表。空出的位置讓握拳時間圖變高，點比較分得開 */
@@ -30,7 +30,7 @@ function makeResultCanvas(){
  if(adv())txt('● 握拳　◆ 翻掌',X1,652,22,'#5a7a9a',700,'right');
  [['#ffc83a','完美'],['#58b947','不錯'],['#e8473d','加油'],[null,'沒偵測到']].forEach(([col,t],i)=>{const x=300+i*150;if(col)circ(c,x,1100,9,col,'#5a3a1c',2.5);else{c.strokeStyle='#a89a8a';c.lineWidth=4;c.beginPath();c.moveTo(x-7,1093);c.lineTo(x+7,1107);c.moveTo(x+7,1093);c.lineTo(x-7,1107);c.stroke()}txt(t,x+16,1101,24,'#8a6a4a',700,'left')});
  c.save();c.translate(445,1300);c.scale(1.1,1.1);drawMoleFront(c,.3);c.restore();c.save();c.translate(635,1300);c.scale(1.1,1.1);drawFarmerFront(c,.3);c.restore();
- txt(`難度：${diff==='easy'?'容易':'普通'}　速度：${SPD[String(rate)]}`,W/2,1333,24,'#2f5a2a');
+ txt(`難度：${dShow==='easy'?'容易':'普通'}　速度：${SPD[String(rate)]}`,W/2,1333,24,'#2f5a2a');
  TINT=keep;return cv2;
 }
 /* ===== 治療師報表（Excel，三個工作表；載入失敗時改存 CSV） ===== */
@@ -42,7 +42,7 @@ function reportRows(id){
  const sum=[['田園大追捕　節拍訓練報表','',''],['項目','數值','說明'],
   ['玩家編號',id||'（未填）',''],['遊戲時間',fmtDate(se.date),''],
   ['玩法',se.mode==='adv'?'進階（第 4 拍翻掌＋第 8 拍握拳）':'基本（第 8 拍握拳）',''],
-  ['難度',se.diff==='easy'?'容易':'普通','只影響畫面上的完美／不錯／加油判定，不影響節拍分與下列數據'],
+  ['難度',se.diff==='easy'?'容易':'普通','影響畫面上的完美／不錯／加油判定；容易模式另外把玩家畫面上的節拍分 ×1.5。報表的節拍分與下列數據皆為原始值'],
   ['速度倍率',se.rate,''],['節拍速度 (BPM)',Math.round(60/BEAT_P*se.rate),'每分鐘拍數'],['握拳間隔 (秒)',+(8*BEAT_P/se.rate).toFixed(2),'每 8 拍握拳一次'],
   ['節拍器',se.metro?'開':'關',''],['輸入方式',main,'鏡頭手勢有額外延遲與抖動，不同輸入方式的數據不宜直接比較'],
   ['手勢靈敏度',{low:'低',mid:'中',high:'高'}[se.sens],''],
@@ -51,8 +51,10 @@ function reportRows(id){
   [],['【練習關】（無音樂，只有節拍器）','',''],
   ['練習次數',T.tg,'不含前 2 組暖身'],['有偵測到動作',T.nResp,''],['平均時間差・原始 (毫秒)',T.raw,'負數 = 提早，正數 = 延遲'],['穩定度 SD (毫秒)',T.sd,'時間差的標準差'],
   [],['【正式關】（有音樂）','',''],
-  ['節拍分 (0–100)',S.score,'每拍依校正後誤差連續計分：誤差 0 毫秒 = 100 分，約 150 毫秒 = 50 分，沒有動作 = 0 分；取全部拍的平均'],
-  ['評價',rankOf(S.score),'S ≥ 85、A ≥ 70、B ≥ 50、C < 50'],
+  ['節拍分・原始 (0–100)',S.score,'每拍依校正後誤差連續計分：誤差 0 毫秒 = 100 分，約 150 毫秒 = 50 分，沒有動作 = 0 分；取全部拍的平均。前後比較請用這個分數'],
+  ['節拍分・加成後（玩家畫面顯示）',shownScore(S.score,se.diff),se.diff==='easy'?`容易模式：原始分數 × ${EASY_BONUS}，四捨五入，上限 100`:'普通模式沒有加成，與原始分數相同'],
+  ['評價（依原始分數）',rankOf(S.score),'S ≥ 85、A ≥ 70、B ≥ 50、C < 50'],
+  ['評價（玩家畫面顯示）',rankOf(shownScore(S.score,se.diff)),'依加成後的分數'],
   ['目標拍數',S.tg,''],['有反應次數',S.nResp,''],['抓到次數（完美＋不錯）',S.hit,'依所選難度的判定範圍'],
   ['漏拍次數',S.om,'該握拳的拍子沒有動作'],['多餘動作次數',S.ex,'離握拳拍超過 0.6 秒的動作，可反映抑制控制'],
   ['平均時間差・校正後 (毫秒)',S.mean,'負數 = 比練習時更早，正數 = 更晚'],['平均時間差・原始 (毫秒)',S.raw,'未扣除時間校正'],
