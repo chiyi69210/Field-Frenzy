@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="css/style.css?v=20261216a">
+<link rel="stylesheet" href="css/style.css?v=20261216b">
 </head>
 <body><div id="app">
 <!-- 頂部：視訊（左）＋ 三個狀態方塊（右） -->
@@ -18,7 +18,7 @@
 <canvas id="confCv"></canvas><div id="thumbTip"><b>比一個大大的讚吧！👍</b><small>兩隻手都可以比喔！揮揮手會撒彩帶</small></div><div id="stage"><canvas id="cv"></canvas><div id="cd"></div><button id="catchBtn">抓！<small>也可按空白鍵，或對鏡頭「張開手掌 → 握緊」</small></button></div>
 <textarea id="recbox" readonly></textarea>
 
-<div class="ov" id="startOv"><canvas id="coverCv"></canvas>
+<div class="ov" id="startOv"><canvas id="coverCv"></canvas><button id="acctBtn">👤 登入</button>
 <div id="coverTop"><div id="leaf">🌱🍃🌾</div><div id="ttl"><span class="tl a">田園大追捕</span><span class="tl b">田園大追捕</span><span class="tl c">田園大追捕</span></div><div id="sub">♪ 8 拍節奏捕鼠大作戰 ♪</div></div>
 <div id="coverBot"><div id="rules">跟著節拍數 1～8，<b style="color:#d9531a">第 8 拍「噠」</b>時握拳抓鼠！<br>先練習一次，再跟著音樂玩</div>
 <div id="diffRow"><span>難度</span><button class="dfb" data-d="easy">容易</button><button class="dfb" data-d="normal">普通</button></div>
@@ -43,6 +43,30 @@
 <div class="vrow"><span class="vl">✨ 音效</span><input type="range" min="0" max="100" step="5" data-k="sfx"><b class="vv"></b></div>
 <div id="volTip"></div></div>
 <button class="big" id="volDone">✓ 好了</button></div>
+<!-- 帳號：登入視窗、內建瀏覽器提示、暱稱與資料使用說明、帳號選單 -->
+<div class="ov hide" id="loginOv"><div class="tcard acard"><div class="tt">👤 登入</div>
+<div class="tx">登入後，每次玩的紀錄都會幫你保存，也可以讓家人或治療師一起看你的進步。<br><span class="sm">不登入也可以照常玩。</span></div>
+<button class="gbtn" id="googleBtn" disabled>準備中…</button><div class="amsg" id="loginMsg" style="display:none"></div></div>
+<button class="lnk" id="loginClose">← 先不要，直接玩</button></div>
+<div class="ov hide" id="inappOv"><div class="tcard acard"><div class="tt">請改用瀏覽器開啟</div>
+<div class="tx"><span id="inappName">LINE</span> 裡面沒辦法用 Google 帳號登入。<br>請改用手機的瀏覽器（Safari 或 Chrome）開啟遊戲。</div>
+<button class="big" id="inappOpen">用瀏覽器開啟</button>
+<div class="tx sm" id="inappHow"></div><button class="gbtn2" id="inappCopy">📋 複製網址</button></div>
+<button class="lnk" id="inappClose">← 先不登入，直接玩</button></div>
+<div class="ov hide" id="nickOv"><div class="tcard acard"><div class="tt" id="nickTitle">使用前請先看看</div>
+<div id="consentBox"><ul class="consent">
+<li>遊戲會記錄你每次玩的分數和手部動作，<b>不會錄下或上傳鏡頭畫面</b>。成績圖上的大頭照只存在你的手機裡。</li>
+<li>看得到你紀錄的人：你自己、你同意的「陪練加油團」（例如治療師、家人），以及系統管理者。</li>
+<li>加油團的團員可以再介紹給其他人，你隨時可以在「我的陪練加油團」看到，也可以移除。</li>
+<li>你移除團員後，對方可能會保留移除前的紀錄。</li>
+<li>這個遊戲不是醫療檢查，數據只供訓練參考。</li></ul></div>
+<label class="nickL">你的暱稱<span class="sm">（加油團會看到這個名字，最多 12 個字）</span><input id="nickIn" maxlength="24" autocomplete="nickname" placeholder="例如：王阿姨"></label>
+<div class="amsg" id="nickErr"></div></div>
+<button class="big" id="nickOk">✓ 我同意</button><button class="lnk" id="nickNo">先不要，不登入直接玩</button></div>
+<div class="ov hide" id="acctMenuOv"><div class="tcard acard"><div class="tt">👤 <span id="menuNick"></span>，你好</div>
+<div class="tx sm" id="menuMail"></div>
+<button class="gbtn2" id="menuNickBtn">✏️ 改暱稱</button><button class="gbtn2" id="menuOut">登出</button></div>
+<button class="big" id="menuClose">✓ 好了</button></div>
 <!-- 選歌：點一下歌曲＝選這首並直接試聽 -->
 <div class="ov hide" id="songOv"><div class="tcard" id="songCard"><div class="tt">🎵 選一首歌</div>
 <div class="songTip">點一下歌曲就會播放試聽</div>
@@ -81,20 +105,22 @@
 
 <!-- 程式：依序載入，順序不可調換（後面的檔案會用到前面定義的變數） -->
 <!-- ?v= 是版本號：GitHub Pages 會讓瀏覽器快取 CSS/JS 約 10 分鐘，每次發布前要把所有 ?v= 一起改成新值，玩家才會拿到新檔 -->
-<script src="js/core.js?v=20261216a"></script>
-<script src="js/gesture.js?v=20261216a"></script>
-<script src="js/audio.js?v=20261216a"></script>
-<script src="js/judge.js?v=20261216a"></script>
-<script src="js/metronome.js?v=20261216a"></script>
-<script src="js/render.js?v=20261216a"></script>
-<script src="js/ending.js?v=20261216a"></script>
-<script src="js/flow.js?v=20261216a"></script>
-<script src="js/celebrate.js?v=20261216a"></script>
-<script src="js/report.js?v=20261216a"></script>
-<script src="js/photo.js?v=20261216a"></script>
-<script src="js/bgm.js?v=20261216a"></script>
-<script src="js/songs.js?v=20261216a"></script>
-<script src="js/editor.js?v=20261216a"></script>
-<script src="js/dev.js?v=20261216a"></script>
-<script src="js/main.js?v=20261216a"></script>
+<script src="js/core.js?v=20261216b"></script>
+<script src="js/gesture.js?v=20261216b"></script>
+<script src="js/audio.js?v=20261216b"></script>
+<script src="js/judge.js?v=20261216b"></script>
+<script src="js/metronome.js?v=20261216b"></script>
+<script src="js/render.js?v=20261216b"></script>
+<script src="js/ending.js?v=20261216b"></script>
+<script src="js/flow.js?v=20261216b"></script>
+<script src="js/celebrate.js?v=20261216b"></script>
+<script src="js/report.js?v=20261216b"></script>
+<script src="js/photo.js?v=20261216b"></script>
+<script src="js/bgm.js?v=20261216b"></script>
+<script src="js/songs.js?v=20261216b"></script>
+<script src="js/fb.js?v=20261216b"></script>
+<script src="js/account.js?v=20261216b"></script>
+<script src="js/editor.js?v=20261216b"></script>
+<script src="js/dev.js?v=20261216b"></script>
+<script src="js/main.js?v=20261216b"></script>
 </body></html>

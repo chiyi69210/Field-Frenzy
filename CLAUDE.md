@@ -33,9 +33,13 @@ js/                 依下列順序載入（順序寫在 index.html，不可調�
   photo.js          成績圖大頭照：遊戲中存候選照片，結束後用臉部辨識挑一張、戴上農夫帽（照片不上傳）
   bgm.js            封面背景音樂
   songs.js          選歌：讀取 assets/music/songs.json、選歌畫面、點歌直接試聽
+  fb.js             Firebase 設定與「要用時才下載」（fbLoad）；本機網址加 ?fbemu 改連模擬器
+  account.js        帳號：Google 登入／登出、第一次登入的暱稱與資料使用說明、LINE 等 App 內建瀏覽器提示
   editor.js         譜面編輯器（開發者模式）
   dev.js            開發者模式（標題連點 7 次 + 密碼，密碼在 DEV_PIN）
   main.js           啟動：resize(); frame();
+firestore.rules     Firestore 安全規則（改了要請使用者貼到 Firebase 主控台發布，見 docs/firebase-setup.md 第 7 步）
+docs/               帳號系統規劃（account-system-spec.md）、Firebase 設定教學（firebase-setup.md）
 assets/music/
   songs.json                 曲目清單（新增歌曲的方法見 assets/music/README.md）
   songs/                     新增的歌曲檔
@@ -49,7 +53,7 @@ assets/music/
 - **載入順序有意義**：檔案頂層會直接執行程式（例如綁定按鈕），只能用到前面檔案已定義的東西。
   新增檔案時放在正確位置，改完要確認 console 沒有 ReferenceError。
 - 時間一律以 **AudioContext.currentTime** 為準（`songTime()`），不要改用 Date 或 setTimeout 判斷拍點。
-- 設定存在 localStorage，key 前綴 `mole`（moleDiff、moleSpeed、moleMode、moleMetro、moleLat、moleLatFlip、moleCalF、moleQ、moleSong、molechart:*）。
+- 設定存在 localStorage，key 前綴 `mole`（moleDiff、moleSpeed、moleMode、moleMetro、moleLat、moleLatFlip、moleCalF、moleQ、moleSong、moleAcct、molechart:*）。
   改格式時要相容舊資料。
 - **新增歌曲**：放 mp3 到 `assets/music/songs/`，在 `songs.json` 加一筆（BPM、第一個數 1 的拍），握拳點會自動算；詳見 `assets/music/README.md`。
   每首歌的 `id` 設定後不要再改（玩家選過的歌、修正過的譜面都用它辨認）。練習關也用所選歌曲的速度。
@@ -66,6 +70,13 @@ assets/music/
 - 結算畫面揮手撒彩帶：低通濾波 2 Hz（濾掉 4～12 Hz 手抖）
 - 練習關 12 組（前 2 組暖身不計），用中位數算出延遲校正 calOff（限制在 −0.2～0.4 秒）
 - 鏡頭辨識頻率會依情況切換（0 / 12 / 20 / 30 fps）以省電，見 `camRate()`
+
+## 帳號系統（Firebase）
+- 不登入照樣能玩；沒登入過的裝置**不會下載 Firebase**（moleAcct = '1' 才在啟動時載入）。
+- Google 登入只用彈出視窗（signInWithPopup），而且必須在按鈕的 click 裡「同步」呼叫，否則手機會擋彈出視窗。
+- LINE／FB／IG／微信內建瀏覽器 Google 不讓登入，按登入時改顯示「請改用瀏覽器開啟」。
+- 本機測試：`npx firebase emulators:start --only auth,firestore`，網址加 `?fbemu`（只在 localhost 生效）。
+- 資料使用說明改了內容時，把 account.js 的 `CONSENT_VER` 加 1，所有人下次登入會重新看一次。
 
 ## 測試方式
 - 開發時沒有手勢也能測：**空白鍵 = 握拳/抓**，畫面下方「抓！」按鈕也可以。

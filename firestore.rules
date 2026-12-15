@@ -1,0 +1,21 @@
+rules_version = '2';
+// 帳號系統第 1 階段的規則：每個人只能讀寫自己的 users/{uid}，欄位也限定，
+// 避免有人用網頁主控台塞奇怪的資料進來。之後階段會再擴充。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function isMe() { return request.auth != null && request.auth.uid == uid; }
+      function okData(d) {
+        return d.keys().hasOnly(['nick','consentVer','consentAt','createdAt','lastLoginAt'])
+          && (!('nick' in d) || (d.nick is string && d.nick.size() >= 1 && d.nick.size() <= 12))
+          && (!('consentVer' in d) || d.consentVer is int);
+      }
+      allow read: if isMe();
+      allow create, update: if isMe() && okData(request.resource.data);
+      allow delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
