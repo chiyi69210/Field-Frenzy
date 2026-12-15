@@ -15,7 +15,9 @@ function makeResultCanvas(){
  txt(`${fmtDate((sess&&sess.date)||new Date())}　節拍練習成績`,W/2,165,32,'#4a3a2a');
  panel(80,200,920,215);
  const dShow=(sess&&sess.diff)||diff,shown=shownScore(S.score,dShow),rk=rankOf(shown),rc={S:['#ffe45c','#ff9a2e'],A:['#ff8fa3','#e8473d'],B:['#8fd8ff','#3a8fd9'],C:['#c9e8a8','#58b947']}[rk]; // 成績圖給玩家看：分數與評價都用加成後的分數
- g=c.createLinearGradient(0,222,0,392);g.addColorStop(0,rc[0]);g.addColorStop(1,rc[1]);circ(c,245,307,85,g,'#7a4a22',6);bigText(c,rk,245,314,118,'#fff','#fff7d6',1,1);
+ if(phDraw(c,245,307,85)){ // 有大頭照：照片取代評價圓圈，評價改成貼在照片右下角的小徽章
+  g=c.createLinearGradient(0,332,0,392);g.addColorStop(0,rc[0]);g.addColorStop(1,rc[1]);circ(c,318,362,30,g,'#7a4a22',5);bigText(c,rk,318,365,42,'#fff','#fff7d6',1,1)}
+ else{g=c.createLinearGradient(0,222,0,392);g.addColorStop(0,rc[0]);g.addColorStop(1,rc[1]);circ(c,245,307,85,g,'#7a4a22',6);bigText(c,rk,245,314,118,'#fff','#fff7d6',1,1)}
  txt('節拍分',650,250,42,'#7a4a22',900);txt(String(shown),650,335,116,'#d9531a',900);txt('/ 100',830,372,32,'#9a7a5a');
  const st=starsOf(S.sd),tiles=[[adv()?'完成':'抓到',`${S.hit} / ${S.tg}`,'次'],['穩定度','★'.repeat(st)+'☆'.repeat(5-st),S.sd==null?'':`誤差約 ±${S.sd} 毫秒`],['整體節奏',tempoTxt(S.mean),S.mean==null||Math.abs(S.mean)<=40?'':`${Math.abs(S.mean)} 毫秒`]];
  tiles.forEach((t,i)=>{const x=80+i*313;panel(x,440,294,150);txt(t[0],x+147,475,34,'#7a4a22',900);txt(t[1],x+147,527,t[1].includes('★')?42:50,t[1].includes('★')?'#e8a10c':'#d9531a',900);txt(t[2],x+147,567,24,'#8a6a4a')});

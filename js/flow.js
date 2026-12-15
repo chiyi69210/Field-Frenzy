@@ -1,7 +1,7 @@
 /* flow.js — 遊戲流程與練習關（含延遲校準）
    注意：所有 js 檔都是一般 <script>（非 module），共用同一個全域範圍，載入順序見 index.html，不可任意調換。 */
 /* ===== 流程 ===== */
-function resetRun(){judged=chart.map(()=>false);makeFlips();score=combo=maxCombo=0;cnt={P:0,G:0,M:0};floats=[];lastJ=0;skyT=0;bursts=[];lastCamRec=null}
+function resetRun(){phReset();judged=chart.map(()=>false);makeFlips();score=combo=maxCombo=0;cnt={P:0,G:0,M:0};floats=[];lastJ=0;skyT=0;bursts=[];lastCamRec=null}
 /* ===== 練習關（不放音樂，只有節拍器）：熟悉規則，並量出這台裝置與這位玩家的時間偏移 ===== */
 let camChk=null,tdShownAt=0,tfShownAt=0;
 const camFail=()=>$('camMsg').style.display!=='none'&&/無法/.test($('camMsg').textContent);

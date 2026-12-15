@@ -66,7 +66,7 @@ function action(src,atAC,want){ // want：'fist'＝鏡頭握拳、'flip'＝鏡�
  if(B&&bd<=.6){ // 離某拍不遠：這一次動作就算在那一拍上
   (B.kind==='翻掌'?fjudged:judged)[B.i]=true;const off=curOff(B.kind),raw=(ts-B.t)/rate,e=raw-off,k=bd<=DIFF[diff].P?'P':bd<=DIFF[diff].G?'G':'M';
   const r={ph:phaseOf(B.i),kind:B.kind,n:grpNo(B.i),target:B.t,resp:ts,raw,e,k,pts:ptsOf(e),src,grip:null};(tut?tutRecs:recs).push(r);if(src==='cam'&&B.kind==='握拳')lastCamRec=r;
-  result(k,false,e,B.kind);return}
+  result(k,false,e,B.kind);phOnHit(k,src);return} // phOnHit：抓到後拍一張大頭照候選（photo.js）
  const x={ph:tut?'練習':'正式',kind:want==='flip'?'翻掌':'握拳',t:ts,src,grip:null};(tut?tutExtras:extras).push(x);if(src==='cam'&&want!=='flip')lastCamRec=x; // 多餘動作
  if(want==='flip')return; // 多餘的翻掌只記錄，不打斷遊戲
  result('M',true,null);

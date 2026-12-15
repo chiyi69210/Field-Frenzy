@@ -34,7 +34,7 @@ function checkThumbs(res){
  if(!document.body.classList.contains('endshow'))return;const hs=res.multiHandLandmarks||[],nw=performance.now(),a=($('cam').videoWidth||4)/($('cam').videoHeight||3),seen={};
  hs.forEach((L,i)=>{let key=(res.multiHandedness&&res.multiHandedness[i]&&res.multiHandedness[i].label)||'h';if(seen[key])key+=i;seen[key]=1;
   const st=thumbSt[key]||(thumbSt[key]={t0:0,last:0});
-  if(thumbsUpOf(L,res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[i],a)){if(!st.t0)st.t0=nw;if(nw-st.t0>200&&nw-st.last>700){st.last=nw;spawnLike()}}else st.t0=0});
+  if(thumbsUpOf(L,res.multiHandWorldLandmarks&&res.multiHandWorldLandmarks[i],a)){if(!st.t0)st.t0=nw;if(nw-st.t0>200&&nw-st.last>700){st.last=nw;spawnLike();phOnLike()}}else st.t0=0});
  for(const k in thumbSt)if(!seen[k])thumbSt[k].t0=0}
 /* 第二隻手入鏡：只偵測 1 隻手時，玩家握拳那一刻手的特徵變弱、辨識重新找手，常會改抓到旁邊張開的另一隻手，
    於是握拳變成「張開」、還可能誤判翻掌。所以改成最多偵測 2 隻手，再「鎖定」玩家正在用的那隻：
@@ -150,12 +150,12 @@ function waveFeed(x,y,t){
  if(wv.streak>=2&&t-wv.lastRev<800)endWaveT=performance.now(); // 揮手中：撒彩帶
 }
 /* 鏡頭管線：自己控制取幀，並有「看門狗」— 偵測結果停滯超過 2.5 秒就自動重建 MediaPipe */
-let HD=null,busy=false,lastRes=0,lastRebuild=0,sentAC=null;
+let HD=null,busy=false,lastRes=0,lastRebuild=0,sentAC=null,lastHandsRes=null; // lastHandsRes：最近一次的手部結果，拍大頭照時用來判斷手有沒有擋到臉
 function mkHands(grace){
  try{if(HD)HD.close()}catch(e){}
  HD=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
  HD.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.4,minTrackingConfidence:.4}); // 稍微放寬，手背朝鏡頭時比較不會跟丟
- HD.onResults(r=>{lastRes=performance.now();try{onHands(r)}catch(e){}try{drawHands(r,lastPick)}catch(e){}});
+ HD.onResults(r=>{lastRes=performance.now();lastHandsRes=r;try{onHands(r)}catch(e){}try{drawHands(r,lastPick)}catch(e){}});
  busy=false;lastRes=performance.now()+grace;
 }
 /* 手部辨識是最耗電的部分：封面、暫停、編輯器時不跑；說明畫面與結算畫面每秒 20 次；
