@@ -76,7 +76,7 @@ async function startInner(){
  await loadAudio();rec=$('rec').checked&&document.body.classList.contains('dev');recList=[];$('recbox').style.display=rec?'block':'none';$('recbox').value='';
  const base=getChart(),off=+$('off').value/1000;
  chart=base.map(t=>t+off);resetRun();songDur=buf?buf.duration:Math.max(60,chart[chart.length-1]+5);
- tut=false;recs=[];extras=[];sess={date:new Date(),diff,rate,metro,sens,mode};
+ tut=false;recs=[];extras=[];sess={date:new Date(),diff,rate,metro,sens,mode,songId:chartKind==='embed'?song.id:null,song:chartKind==='embed'?song.title:chartKind==='custom'?'自選音樂':'備用合成音樂',bpm:60/BEAT_P};
  ['startOv','endOv','tutOv','tutFlipOv','tutDoneOv'].forEach(id=>$(id).classList.add('hide'));
  if(!window._camTried){window._camTried=1;startCamera()}
  t0=AC.currentTime+1.5;buildClicks();playMusic(t0);playing=true;paused=false;document.body.classList.add('playing');
