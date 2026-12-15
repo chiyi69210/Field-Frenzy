@@ -24,10 +24,11 @@ const SONG_DEF={id:'porch',title:'Morning on the Porch',file:'morning-on-the-por
  chartKey:'embed:porch80x8'}; // 內建音樂：約 80 BPM、4/4；前奏 4 小節（0～12.6 秒）不數拍。chartKey 沿用舊版，玩家在編輯器修正過的譜面才不會不見
 let SONGS=[SONG_DEF],song=SONG_DEF,BEAT_P=.7495,BEAT_O=.63,BEAT_FIRST=.63+16*.7495;
 function setSongVars(s){BEAT_P=60/s.bpm;BEAT_FIRST=s.firstBeat;BEAT_O=((s.firstBeat%BEAT_P)+BEAT_P)%BEAT_P}
-/* 握拳時間表：清單有寫 grips 就用它；否則從第一個數 1 的拍開始，每 8 拍的第 8 拍握拳，排到歌曲結束前 4 秒 */
+/* 握拳時間表：清單有寫 grips 就用它；否則從第一個數 1 的拍開始，每 8 拍的第 8 拍握拳。
+   排到音樂結束（清單的 end）為止；沒寫 end 就排到歌曲結束前 4 秒（AI 生成的歌結尾常有幾秒靜音，不要在靜音裡握拳） */
 function songGrips(s,dur){
  if(Array.isArray(s.grips)&&s.grips.length)return s.grips.slice();
- const P=60/s.bpm,end=(dur||s.dur||120)-4,a=[];for(let t=s.firstBeat+7*P;t<=end;t+=8*P)a.push(+t.toFixed(3));return a}
+ const P=60/s.bpm,end=isFinite(s.end)?s.end-.3:(dur||s.dur||120)-4,a=[];for(let t=s.firstBeat+7*P;t<=end;t+=8*P)a.push(+t.toFixed(3));return a}
 const BEAT7_SYNTH=Array.from({length:20},(_,k)=>4.2*(k+1)); // 備用合成音樂：100 BPM
 let AC,buf=null,chartKind='synth',t0=0,playing=false,chart=[],judged=[],score=0,combo=0,maxCombo=0,cnt={P:0,G:0,M:0},rec=false,recList=[],file=null;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone：靜音開關打開時，節拍器和音樂照樣出聲

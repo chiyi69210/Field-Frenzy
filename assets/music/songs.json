@@ -4,9 +4,36 @@
     "title": "Morning on the Porch",
     "file": "morning-on-the-porch.mp3",
     "bpm": 80.0534,
-    "firstBeat": 12.6220,
+    "firstBeat": 12.622,
     "dur": 176.85,
     "chartKey": "embed:porch80x8",
     "grips": [17.87, 23.86, 29.86, 35.86, 41.85, 47.85, 53.84, 59.84, 65.84, 71.83, 77.83, 83.82, 89.82, 95.82, 101.81, 107.81, 113.8, 119.8, 125.8, 131.79, 137.79, 143.78, 149.78, 155.78, 161.77, 167.77]
+  },
+  {
+    "id": "rice-field-afternoon",
+    "title": "Rice Field Afternoon",
+    "file": "songs/rice-field-afternoon.mp3",
+    "bpm": 120,
+    "firstBeat": 12.174,
+    "end": 84.2,
+    "dur": 87.54
+  },
+  {
+    "id": "steps-on-the-plaza",
+    "title": "Steps on the Plaza",
+    "file": "songs/steps-on-the-plaza.mp3",
+    "bpm": 80,
+    "firstBeat": 12.569,
+    "end": 82.4,
+    "dur": 87.56
+  },
+  {
+    "id": "shadows-on-clay",
+    "title": "Shadows on Clay",
+    "file": "songs/shadows-on-clay.mp3",
+    "bpm": 120,
+    "firstBeat": 8.094,
+    "end": 56.0,
+    "dur": 60.32
   }
 ]

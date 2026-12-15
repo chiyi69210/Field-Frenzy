@@ -12,7 +12,7 @@ let songTab='all',prevTok=0,prev=null,prevSong=null,prevStopT=null,prevFadeT=nul
 
 /* 清單格式檢查：欄位不對的歌直接略過並在 console 提醒，不要讓一首歌寫錯就整個選歌壞掉 */
 function validSong(s){
- const ok=s&&typeof s.id==='string'&&s.id&&typeof s.title==='string'&&typeof s.file==='string'&&isFinite(s.bpm)&&s.bpm>=40&&s.bpm<=220&&isFinite(s.firstBeat)&&s.firstBeat>=0;
+ const ok=s&&typeof s.id==='string'&&s.id&&typeof s.title==='string'&&typeof s.file==='string'&&isFinite(s.bpm)&&s.bpm>=40&&s.bpm<=220&&isFinite(s.firstBeat)&&s.firstBeat>=0&&(s.end==null||isFinite(s.end)&&s.end>s.firstBeat);
  if(!ok)console.warn('songs.json：這首歌的欄位不完整，已略過',s);return ok}
 async function loadSongs(){
  try{const r=await fetch('assets/music/songs.json',{cache:'no-cache'});if(!r.ok)throw new Error(r.status); // no-cache：新增歌曲後玩家馬上看得到，不用等瀏覽器快取過期
