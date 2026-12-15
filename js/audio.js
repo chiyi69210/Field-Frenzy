@@ -6,8 +6,9 @@ async function loadAudio(){
  try{
   let ab;
   if(file){ab=await file.arrayBuffer();chartKind='custom'}
-  else{try{const r=await fetch('mole_chase_7beat.mp3');if(!r.ok)throw 0;ab=await r.arrayBuffer();chartKind='custom'}catch(e){const r2=await fetch('assets/music/morning-on-the-porch.mp3');if(!r2.ok)throw new Error('內建音樂讀取失敗（請用 localhost 開啟，不要直接雙擊 index.html）');ab=await r2.arrayBuffer();chartKind='embed'}}
-  buf=await AC.decodeAudioData(ab);
+  else{try{if(song.id!=='porch')throw 0;const r=await fetch('mole_chase_7beat.mp3');if(!r.ok)throw 0;ab=await r.arrayBuffer();chartKind='custom'}catch(e){const r2=await fetch('assets/music/'+song.file);if(!r2.ok)throw new Error('內建音樂讀取失敗（請用 localhost 開啟，不要直接雙擊 index.html）');ab=await r2.arrayBuffer();chartKind='embed'}}
+  /* 根目錄的 mole_chase_7beat.mp3 只取代預設歌（porch）；選了其他歌就照選的播 */
+ buf=await AC.decodeAudioData(ab);
  }catch(e){console.warn('音樂載入失敗，改用備用合成音樂：',e);buf=null;chartKind='synth'}
 }
 function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}

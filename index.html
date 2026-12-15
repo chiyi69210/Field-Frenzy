@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="css/style.css?v=20261215d">
+<link rel="stylesheet" href="css/style.css?v=20261216a">
 </head>
 <body><div id="app">
 <!-- 頂部：視訊（左）＋ 三個狀態方塊（右） -->
@@ -25,6 +25,7 @@
 <div id="modeRow"><span>玩法</span><button class="mdb" data-m="basic">基本<small>只握拳</small></button><button class="mdb" data-m="adv">進階<small>＋第 4 拍翻掌</small></button></div>
 <div id="metRow"><span>節拍器</span><button class="mtb" data-m="1">開</button><button class="mtb" data-m="0">關</button><button class="volOpen" id="volBtn">🔊 音量</button><button class="camOpen" id="camBtn">📷 鏡頭</button></div>
 <div id="spdRow"><span>速度</span><button class="spb" data-s="0.8">慢速<small>0.8×</small></button><button class="spb" data-s="1">正常<small>1×</small></button><button class="spb" data-s="1.5">快速<small>1.5×</small></button></div>
+<button id="songBtn"><span class="sbL">🎵 歌曲</span><b id="songName">Morning on the Porch</b><span class="sbR">換一首 ›</span></button>
 <button class="big" id="startBtn">▶ 開始遊戲</button>
 <div id="devPanel"><div id="devBar" style="color:#4fc3f7">🛠 開發者模式已開啟　<button id="devOut" style="text-decoration:underline">退出</button></div>
 <label>🎵 自選音樂（可略過，預設使用內建音樂）<br><input type="file" id="file" accept="audio/*" style="font-size:12px;margin-top:4px"></label>
@@ -42,6 +43,13 @@
 <div class="vrow"><span class="vl">✨ 音效</span><input type="range" min="0" max="100" step="5" data-k="sfx"><b class="vv"></b></div>
 <div id="volTip"></div></div>
 <button class="big" id="volDone">✓ 好了</button></div>
+<!-- 選歌：點一下歌曲＝選這首並直接試聽 -->
+<div class="ov hide" id="songOv"><div class="tcard" id="songCard"><div class="tt">🎵 選一首歌</div>
+<div class="songTip">點一下歌曲就會播放試聽</div>
+<div id="songTabs"></div>
+<div id="songList"></div>
+<button id="songRand">🎲 隨機選一首</button></div>
+<button class="big" id="songDone">✓ 好了</button></div>
 <!-- 選鏡頭：封面與練習說明畫面共用 -->
 <div class="ov hide" id="camOv"><div class="tcard" id="camCard"><div class="tt">📷 選擇鏡頭</div>
 <video id="camPrev" playsinline muted></video>
@@ -73,19 +81,20 @@
 
 <!-- 程式：依序載入，順序不可調換（後面的檔案會用到前面定義的變數） -->
 <!-- ?v= 是版本號：GitHub Pages 會讓瀏覽器快取 CSS/JS 約 10 分鐘，每次發布前要把所有 ?v= 一起改成新值，玩家才會拿到新檔 -->
-<script src="js/core.js?v=20261215d"></script>
-<script src="js/gesture.js?v=20261215d"></script>
-<script src="js/audio.js?v=20261215d"></script>
-<script src="js/judge.js?v=20261215d"></script>
-<script src="js/metronome.js?v=20261215d"></script>
-<script src="js/render.js?v=20261215d"></script>
-<script src="js/ending.js?v=20261215d"></script>
-<script src="js/flow.js?v=20261215d"></script>
-<script src="js/celebrate.js?v=20261215d"></script>
-<script src="js/report.js?v=20261215d"></script>
-<script src="js/photo.js?v=20261215d"></script>
-<script src="js/bgm.js?v=20261215d"></script>
-<script src="js/editor.js?v=20261215d"></script>
-<script src="js/dev.js?v=20261215d"></script>
-<script src="js/main.js?v=20261215d"></script>
+<script src="js/core.js?v=20261216a"></script>
+<script src="js/gesture.js?v=20261216a"></script>
+<script src="js/audio.js?v=20261216a"></script>
+<script src="js/judge.js?v=20261216a"></script>
+<script src="js/metronome.js?v=20261216a"></script>
+<script src="js/render.js?v=20261216a"></script>
+<script src="js/ending.js?v=20261216a"></script>
+<script src="js/flow.js?v=20261216a"></script>
+<script src="js/celebrate.js?v=20261216a"></script>
+<script src="js/report.js?v=20261216a"></script>
+<script src="js/photo.js?v=20261216a"></script>
+<script src="js/bgm.js?v=20261216a"></script>
+<script src="js/songs.js?v=20261216a"></script>
+<script src="js/editor.js?v=20261216a"></script>
+<script src="js/dev.js?v=20261216a"></script>
+<script src="js/main.js?v=20261216a"></script>
 </body></html>

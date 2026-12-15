@@ -12,7 +12,8 @@ function makeResultCanvas(){
  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#74c3f2');g.addColorStop(.5,'#ffeccc');g.addColorStop(1,'#ffe2b0');c.fillStyle=g;c.fillRect(0,0,W,H);
  c.fillStyle='#8fe06a';c.beginPath();c.ellipse(W/2,H+560,W*1.05,790,0,0,TAU);c.fill();c.fillStyle='#e8c98c';c.beginPath();c.ellipse(W/2,H+560,W*1.05-60,740,0,0,TAU);c.fill();c.fillStyle='#7fd35c';c.beginPath();c.ellipse(W/2,H+560,W*1.05-90,712,0,0,TAU);c.fill();
  bigText(c,'田園大追捕',W/2,92,88,'#fff0a0','#ea6a12',1,1);
- txt(`${fmtDate((sess&&sess.date)||new Date())}　節拍練習成績`,W/2,165,32,'#4a3a2a');
+ {const sn=(sess&&sess.song)||song.title;let t=`${fmtDate((sess&&sess.date)||new Date())}　🎵 ${sn}`;c.font=F(700,32); // 歌名太長就截斷加「…」，不要超出畫面
+  if(c.measureText(t).width>940){while(t.length>4&&c.measureText(t+'…').width>940)t=t.slice(0,-1);t+='…'}txt(t,W/2,165,32,'#4a3a2a')}
  panel(80,200,920,215);
  const dShow=(sess&&sess.diff)||diff,shown=shownScore(S.score,dShow),rk=rankOf(shown),rc={S:['#ffe45c','#ff9a2e'],A:['#ff8fa3','#e8473d'],B:['#8fd8ff','#3a8fd9'],C:['#c9e8a8','#58b947']}[rk]; // 成績圖給玩家看：分數與評價都用加成後的分數
  if(phDraw(c,245,307,85)){ // 有大頭照：照片取代評價圓圈，評價改成貼在照片右下角的小徽章
@@ -40,12 +41,12 @@ const SRC={cam:'鏡頭手勢',btn:'按鈕',key:'空白鍵'},JN={P:'完美',G:'�
 function reportRows(id){
  const S=stats(recs,extras),T=stats(tutRecs.filter(r=>r.ph==='練習'),[]),r3=v=>v==null?null:+v.toFixed(3),ms=v=>v==null?null:Math.round(v*1000);
  const srcs=S.R.filter(r=>r.src).map(r=>r.src),main=srcs.length?Object.entries(srcs.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${SRC[k]} ${v} 次`).join('、'):'—';
- const se=sess||{date:new Date(),diff,rate,metro,sens,mode};
+ const se=sess||{date:new Date(),diff,rate,metro,sens,mode,song:song.title,bpm:60/BEAT_P};
  const sum=[['田園大追捕　節拍訓練報表','',''],['項目','數值','說明'],
-  ['玩家編號',id||'（未填）',''],['遊戲時間',fmtDate(se.date),''],
+  ['玩家編號',id||'（未填）',''],['遊戲時間',fmtDate(se.date),''],['歌曲',se.song||'—',''],
   ['玩法',se.mode==='adv'?'進階（第 4 拍翻掌＋第 8 拍握拳）':'基本（第 8 拍握拳）',''],
   ['難度',se.diff==='easy'?'容易':'普通','影響畫面上的完美／不錯／加油判定；容易模式另外把玩家畫面上的節拍分 ×1.5。報表的節拍分與下列數據皆為原始值'],
-  ['速度倍率',se.rate,''],['節拍速度 (BPM)',Math.round(60/BEAT_P*se.rate),'每分鐘拍數'],['握拳間隔 (秒)',+(8*BEAT_P/se.rate).toFixed(2),'每 8 拍握拳一次'],
+  ['速度倍率',se.rate,''],['節拍速度 (BPM)',Math.round((se.bpm||60/BEAT_P)*se.rate),'每分鐘拍數（已乘上速度倍率）'],['握拳間隔 (秒)',+(8*60/(se.bpm||60/BEAT_P)/se.rate).toFixed(2),'每 8 拍握拳一次'],
   ['節拍器',se.metro?'開':'關',''],['輸入方式',main,'鏡頭手勢有額外延遲與抖動，不同輸入方式的數據不宜直接比較'],
   ['手勢靈敏度',{low:'低',mid:'中',high:'高'}[se.sens],''],
   ['時間校正 (毫秒)',Math.round(calOff*1000),'練習關動作時間差的中位數，包含鏡頭、裝置、喇叭延遲與個人習慣；「校正後」數據已扣除此值'],

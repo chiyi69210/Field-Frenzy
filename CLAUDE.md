@@ -20,7 +20,7 @@
 index.html          畫面結構（所有覆蓋層、按鈕、譜面編輯器的 HTML）
 css/style.css       全部樣式
 js/                 依下列順序載入（順序寫在 index.html，不可調換）
-  core.js           全域變數、$()、譜面拍點表（BEAT7_EMBED 等）、songTime()
+  core.js           全域變數、$()、譜面拍點表（BEAT7_EMBED 等）、目前的歌與節拍（song、BEAT_P、songGrips()）、songTime()
   gesture.js        鏡頭、MediaPipe、握拳/張開/翻掌判斷、比讚開始、結算比讚與揮手彩帶
   audio.js          載入音樂、備用合成音樂、音效 sfx()
   judge.js          難度、速度、判定 action()、計分、進階模式翻掌拍
@@ -32,11 +32,14 @@ js/                 依下列順序載入（順序寫在 index.html，不可調�
   report.js         成績圖、治療師 Excel 報表（失敗時改存 CSV）
   photo.js          成績圖大頭照：遊戲中存候選照片，結束後用臉部辨識挑一張、戴上農夫帽（照片不上傳）
   bgm.js            封面背景音樂
+  songs.js          選歌：讀取 assets/music/songs.json、選歌畫面、點歌直接試聽
   editor.js         譜面編輯器（開發者模式）
   dev.js            開發者模式（標題連點 7 次 + 密碼，密碼在 DEV_PIN）
   main.js           啟動：resize(); frame();
 assets/music/
-  morning-on-the-porch.mp3   遊戲音樂（約 80 BPM，譜面 = BEAT7_EMBED）
+  songs.json                 曲目清單（新增歌曲的方法見 assets/music/README.md）
+  songs/                     新增的歌曲檔
+  morning-on-the-porch.mp3   內建預設歌 porch（約 80 BPM，譜面 = BEAT7_EMBED）
   the-sunny-porch.mp3        封面背景音樂
 ```
 
@@ -46,9 +49,11 @@ assets/music/
 - **載入順序有意義**：檔案頂層會直接執行程式（例如綁定按鈕），只能用到前面檔案已定義的東西。
   新增檔案時放在正確位置，改完要確認 console 沒有 ReferenceError。
 - 時間一律以 **AudioContext.currentTime** 為準（`songTime()`），不要改用 Date 或 setTimeout 判斷拍點。
-- 設定存在 localStorage，key 前綴 `mole`（moleDiff、moleSpeed、moleMode、moleMetro、moleLat、moleLatFlip、moleCalF、moleQ、molechart:*）。
+- 設定存在 localStorage，key 前綴 `mole`（moleDiff、moleSpeed、moleMode、moleMetro、moleLat、moleLatFlip、moleCalF、moleQ、moleSong、molechart:*）。
   改格式時要相容舊資料。
-- 想換音樂：在專案根目錄放 `mole_chase_7beat.mp3` 會優先使用（譜面改用 BEAT7_SPEC）；
+- **新增歌曲**：放 mp3 到 `assets/music/songs/`，在 `songs.json` 加一筆（BPM、第一個數 1 的拍），握拳點會自動算；詳見 `assets/music/README.md`。
+  每首歌的 `id` 設定後不要再改（玩家選過的歌、修正過的譜面都用它辨認）。練習關也用所選歌曲的速度。
+- 在專案根目錄放 `mole_chase_7beat.mp3` 會取代預設歌 porch（譜面改用 BEAT7_SPEC）；
   或在開發者模式選檔，並用譜面編輯器重新打點。
 
 ## 調整過、不要隨便改的數值（改之前先問）

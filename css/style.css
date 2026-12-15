@@ -136,3 +136,35 @@ body:not(.dev) .devonly{display:none!important}body.dev .devonly{display:block}
 #saveOv{z-index:50;background:rgba(14,18,40,.94)}
 .saveHint{color:#fff3d6;font-size:22px;font-weight:800;line-height:1.5}.saveHint b{color:#ffc83a}
 #saveImg{display:block;max-width:100%;max-height:calc(100% - 190px);object-fit:contain;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+/* ===== 選歌 ===== */
+#songBtn{display:flex;align-items:center;gap:8px;width:min(340px,100%);box-sizing:border-box;background:rgba(255,243,214,.93);border:3px solid #7a4a22;border-radius:14px;padding:7px 10px;color:#5a3a1c;font-weight:700;font-size:15px;text-align:left}
+#songBtn .sbL{flex:none}#songBtn b{flex:1;min-width:0;font-size:17px;color:#d9531a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#songBtn .sbR{flex:none;font-size:14px;background:#e9d9b4;border:2px solid #b99a63;border-radius:9px;padding:3px 8px;color:#7a5a34}
+#songCard{width:360px;max-width:94%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 110px)}
+.songTip{text-align:center;font-size:15px;font-weight:700;color:#8a6a4a}
+#songTabs{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.stab{background:#e9d9b4;color:#7a5a34;font-weight:700;font-size:15px;padding:5px 8px;border-radius:10px;border:3px solid #b99a63}
+.stab small{margin-left:4px;font-size:12px;opacity:.75}
+.stab.on{background:linear-gradient(#ffb23a,#f39c1f);color:#3b2410;border-color:#7a4a22}
+#songList{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:80px;padding:2px;-webkit-overflow-scrolling:touch}
+.song{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fffaf0;border:3px solid #d8c39a;border-radius:12px;padding:10px 44px 10px 12px;color:#5a3a1c;flex:none}
+.song .sT{font-size:19px;font-weight:900;line-height:1.25}
+.song .sM{font-size:14px;font-weight:700;color:#8a6a4a}
+.song .sNote,.song .sChk{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:22px;display:none}
+.song.on{border-color:#f39c1f;background:#fff1cf;box-shadow:0 3px 0 #d9a54a}
+.song.on .sChk{display:block;color:#3f9a45;font-weight:900}
+.song.play .sNote{display:block;animation:sNote .6s ease-in-out infinite alternate}.song.play.on .sChk{display:none} /* 播放中：音符跳動，比打勾更重要 */
+@keyframes sNote{from{transform:translateY(-60%) rotate(-10deg)}to{transform:translateY(-40%) rotate(10deg)}}
+.songNone{text-align:center;padding:16px;font-weight:700;color:#8a6a4a}
+#songRand{align-self:center;background:#e9d9b4;color:#7a5a34;font-weight:700;font-size:16px;padding:6px 16px;border-radius:10px;border:3px solid #b99a63}
+/* 矮螢幕（例如 iPhone SE、375×667）：封面多了「歌曲」一列後，「開始遊戲」會被擠出畫面，所以縮小間距。
+   用 @container 以遊戲框的高度判斷（電腦上遊戲框固定 740 高，也一起套用） */
+@container (max-height:760px){
+ #coverTop{margin-top:2cqh;gap:6px}#coverBot{margin-bottom:2cqh;gap:6px}
+ #leaf{font-size:28px}#sub{padding:4px 20px;font-size:15px}#rules{padding:5px 12px}
+ #diffRow,#spdRow,#metRow,#modeRow{padding:4px 10px}#songBtn{padding:5px 10px}
+ #startBtn{padding:9px 40px}
+}
+@container (max-height:660px){ /* 更矮的手機（例如 360×640）：標題再縮小一點 */
+ #ttl{font-size:min(13cqw,7.5cqh)}#leaf{font-size:22px;margin-bottom:-8px}
+}

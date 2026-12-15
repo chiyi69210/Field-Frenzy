@@ -9,7 +9,7 @@ const BGM_VOL=.45; // 封面音樂本身的音量，再乘上「音樂」滑桿
 function bgmApplyVol(){if(bgm)try{bgm.volume=BGM_VOL*volGain(VOL.music)}catch(e){}}
 function bgmEl(){if(!bgm){bgm=new Audio('assets/music/the-sunny-porch.mp3');bgm.loop=true;bgm.preload='auto';bgm.setAttribute('playsinline','')}return bgm}
 function bgmPlay(){
- if(!coverOn())return;bgmWant=true;const a=bgmEl();clearInterval(bgmFadeT);clearTimeout(bgmStopT);bgmApplyVol()
+ if(!coverOn()||!$('songOv').classList.contains('hide'))return;bgmWant=true;const a=bgmEl();clearInterval(bgmFadeT);clearTimeout(bgmStopT);bgmApplyVol() // 選歌畫面在試聽時，封面音樂不要跟著響
  if(a.paused){const pr=a.play();if(pr)pr.catch(()=>{})}
 }
 function bgmStop(){

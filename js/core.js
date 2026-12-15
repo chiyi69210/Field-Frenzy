@@ -14,8 +14,20 @@ function layoutApp(){
 }
 layoutApp();addEventListener('resize',layoutApp); // 要比 render.js 的 resize 先執行，畫布才會拿到新的倍數
 const BEAT7_SPEC=[4.20,8.40,12.60,16.80,21.00,25.20,29.40,33.60,37.80,42.00,46.20,50.40,54.60,58.80,63.00,65.10,70.35,75.60,85.20,88.70,92.20,95.70]; // 規格書範例
-const BEAT_P=.7495,BEAT_O=.63,BEAT_FIRST=BEAT_O+16*BEAT_P; // 內建音樂 Morning on the Porch：約 80 BPM、4/4；前奏 4 小節（0～12.6 秒）不數拍，第 17 拍（12.62 秒）開始數 1
 const BEAT7_EMBED=[17.87, 23.86, 29.86, 35.86, 41.85, 47.85, 53.84, 59.84, 65.84, 71.83, 77.83, 83.82, 89.82, 95.82, 101.81, 107.81, 113.8, 119.8, 125.8, 131.79, 137.79, 143.78, 149.78, 155.78, 161.77, 167.77]; // 每 8 拍一組，數 1~8，第 8 拍握拳；共 26 次，可用譜面編輯器修正
+/* ===== 曲目 =====
+   曲目清單在 assets/music/songs.json（由 songs.js 載入）。每首歌用 BPM 與「第一個數 1 的拍在第幾秒」決定節拍，
+   握拳點預設每 8 拍一次自動算出；節奏有變化的歌可以在清單裡直接寫 grips（握拳時間表）。
+   下面這首是內建的預設歌：清單讀不到（例如用 file:// 開啟）時仍可以玩。
+   BEAT_P＝一拍幾秒、BEAT_FIRST＝第一個數 1 的拍、BEAT_O＝節拍格線的起點（編輯器對齊用），選歌時由 setSongVars() 更新 */
+const SONG_DEF={id:'porch',title:'Morning on the Porch',file:'morning-on-the-porch.mp3',bpm:60/.7495,firstBeat:.63+16*.7495,dur:176.85,grips:BEAT7_EMBED,
+ chartKey:'embed:porch80x8'}; // 內建音樂：約 80 BPM、4/4；前奏 4 小節（0～12.6 秒）不數拍。chartKey 沿用舊版，玩家在編輯器修正過的譜面才不會不見
+let SONGS=[SONG_DEF],song=SONG_DEF,BEAT_P=.7495,BEAT_O=.63,BEAT_FIRST=.63+16*.7495;
+function setSongVars(s){BEAT_P=60/s.bpm;BEAT_FIRST=s.firstBeat;BEAT_O=((s.firstBeat%BEAT_P)+BEAT_P)%BEAT_P}
+/* 握拳時間表：清單有寫 grips 就用它；否則從第一個數 1 的拍開始，每 8 拍的第 8 拍握拳，排到歌曲結束前 4 秒 */
+function songGrips(s,dur){
+ if(Array.isArray(s.grips)&&s.grips.length)return s.grips.slice();
+ const P=60/s.bpm,end=(dur||s.dur||120)-4,a=[];for(let t=s.firstBeat+7*P;t<=end;t+=8*P)a.push(+t.toFixed(3));return a}
 const BEAT7_SYNTH=Array.from({length:20},(_,k)=>4.2*(k+1)); // 備用合成音樂：100 BPM
 let AC,buf=null,chartKind='synth',t0=0,playing=false,chart=[],judged=[],score=0,combo=0,maxCombo=0,cnt={P:0,G:0,M:0},rec=false,recList=[],file=null;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone：靜音開關打開時，節拍器和音樂照樣出聲
@@ -28,8 +40,8 @@ let busAC=null,BUS={};
 function bus(k){if(busAC!==AC){busAC=AC;BUS={}}if(!BUS[k]){const g=AC.createGain();g.gain.value=volGain(VOL[k]);g.connect(AC.destination);BUS[k]=g}return BUS[k]}
 const GAIN=(k='sfx')=>{const g=AC.createGain();g.connect(bus(k));return g};
 const ensureAC=()=>{if(!AC||AC.state==='closed')AC=new (window.AudioContext||window.webkitAudioContext)();return AC};
-const chartKey=()=>chartKind==='embed'?'embed:porch80x8':chartKind==='custom'?'c:'+(file?file.name+file.size:'mole'):'synth';
-const defChart=()=>(chartKind==='embed'?BEAT7_EMBED:chartKind==='custom'?BEAT7_SPEC:BEAT7_SYNTH).slice();
+const chartKey=()=>chartKind==='embed'?(song.chartKey||'song:'+song.id):chartKind==='custom'?'c:'+(file?file.name+file.size:'mole'):'synth';
+const defChart=()=>(chartKind==='embed'?songGrips(song,buf&&buf.duration):chartKind==='custom'?BEAT7_SPEC:BEAT7_SYNTH).slice();
 function savedChart(){try{const s=localStorage.getItem('molechart:'+chartKey());if(s){const a=JSON.parse(s);if(Array.isArray(a)&&a.length)return a}}catch(e){}return null}
 const getChart=()=>savedChart()||defChart();
 let rate=1; // 遊戲速度倍率（0.8／1／1.5）
