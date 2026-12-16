@@ -5,53 +5,61 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="css/style.css?v=20261216b">
+<link rel="stylesheet" href="css/style.css?v=20261216z">
 </head>
 <body><div id="app">
 <!-- 頂部：視訊（左）＋ 三個狀態方塊（右） -->
 <div id="top"><div id="vidwrap"><video id="cam" playsinline muted></video><canvas id="handCv"></canvas><div id="camMsg">尚未開啟鏡頭</div></div>
-<div id="tiles"><div id="gstate" class="tile"><small>等待鏡頭</small></div><button id="sensBtn" class="tile"><small>靈敏度</small><b id="sensLbl">中</b></button><button id="pauseBtn" class="tile">⏸<small>暫停</small></button></div></div>
+<div id="tiles"><div id="gstate" class="tile"><small>等待鏡頭</small></div><button id="sensBtn" class="tile"><small>靈敏度</small><b id="sensLbl">中</b></button><button id="pauseBtn" class="tile"><small>暫停</small></button></div></div>
 <!-- 收縮度能量條 -->
-<div id="barRow"><div id="bar"><div id="barf"></div><i id="tkC"></i><i id="tkO"></i><span id="rvWrap">手指彎曲 <b id="rv">--</b>°</span></div><button id="metBtn" title="節拍器開／關">🔔 節拍</button><button id="calBtn">校準</button></div>
+<div id="barRow"><div id="bar"><div id="barf"></div><i id="tkC"></i><i id="tkO"></i><span id="rvWrap">手指彎曲 <b id="rv">--</b>°</span></div><button id="metBtn" title="節拍器開／關">節拍</button><button id="calBtn">校準</button></div>
 <div id="lights" style="display:none"></div>
 <!-- 主舞台：地球輪軸＋天空輪軸（7 拍數字畫在地球表面） -->
-<canvas id="confCv"></canvas><div id="thumbTip"><b>比一個大大的讚吧！👍</b><small>兩隻手都可以比喔！揮揮手會撒彩帶</small></div><div id="stage"><canvas id="cv"></canvas><div id="cd"></div><button id="catchBtn">抓！<small>也可按空白鍵，或對鏡頭「張開手掌 → 握緊」</small></button></div>
+<canvas id="confCv"></canvas><div id="thumbTip"><b>比一個大大的讚吧！</b><small>兩隻手都可以比喔！揮揮手會撒彩帶</small></div><div id="stage"><canvas id="cv"></canvas><div id="cd"></div><button id="catchBtn">抓！<small>也可按空白鍵，或對鏡頭「張開手掌 → 握緊」</small></button></div>
 <textarea id="recbox" readonly></textarea>
 
-<div class="ov" id="startOv"><canvas id="coverCv"></canvas><button id="acctBtn">👤 登入</button>
-<div id="coverTop"><div id="leaf">🌱🍃🌾</div><div id="ttl"><span class="tl a">田園大追捕</span><span class="tl b">田園大追捕</span><span class="tl c">田園大追捕</span></div><div id="sub">♪ 8 拍節奏捕鼠大作戰 ♪</div></div>
-<div id="coverBot"><div id="rules">🎵 跟著音樂，依序數 1 到 8<br>數到第 8 拍「噠」時，<b style="color:#d9531a">握緊拳頭</b>抓老鼠！<br>👉 先練習一次，再正式開始</div>
+<div class="ov" id="startOv"><canvas id="coverCv"></canvas><button id="setBtn" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+<div id="coverTop"><div id="ttl"><span class="tl a">田園大追捕</span><span class="tl b">田園大追捕</span><span class="tl c">田園大追捕</span></div><div id="sub">♪ 8 拍節奏捕鼠大作戰 ♪</div></div>
+<div id="coverBot"><div id="rules">跟著音樂，依序數 1 到 8<br>數到第 8 拍「噠」時，<b style="color:#d9531a">握緊拳頭</b>抓老鼠！<br>先練習一次，再正式開始</div>
 <div id="diffRow"><span>難度</span><button class="dfb" data-d="easy">容易</button><button class="dfb" data-d="normal">普通</button></div>
 <div id="modeRow"><span>玩法</span><button class="mdb" data-m="basic">基本<small>只握拳</small></button><button class="mdb" data-m="adv">進階<small>＋第 4 拍翻掌</small></button></div>
-<div id="metRow"><span>節拍器</span><button class="mtb" data-m="1">開</button><button class="mtb" data-m="0">關</button><button class="volOpen" id="volBtn">🔊 音量</button><button class="camOpen" id="camBtn">📷 鏡頭</button></div>
 <div id="spdRow"><span>速度</span><button class="spb" data-s="0.8">慢速<small>0.8×</small></button><button class="spb" data-s="1">正常<small>1×</small></button><button class="spb" data-s="1.5">快速<small>1.5×</small></button></div>
-<button id="songBtn"><span class="sbL">🎵 歌曲</span><b id="songName">Morning on the Porch</b><span class="sbR">換一首 ›</span></button>
-<button class="big" id="startBtn">▶ 開始遊戲</button>
-<div id="devPanel"><div id="devBar" style="color:#4fc3f7">🛠 開發者模式已開啟　<button id="devOut" style="text-decoration:underline">退出</button></div>
-<label>🎵 自選音樂（可略過，預設使用內建音樂）<br><input type="file" id="file" accept="audio/*" style="font-size:12px;margin-top:4px"></label>
+<div id="songRow"><button class="sAr" id="songPrev" aria-label="上一首歌"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="songBtn"><b id="songName">門廊的早晨</b><span class="sbI"><span>歌曲難度</span><span id="songStars"></span><span class="sbR" id="songMore">更多 ›</span></span></button><button class="sAr" id="songNext" aria-label="下一首歌"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<button class="big" id="startBtn">開始遊戲</button>
+<button id="acctBtn">登入</button>
+<div id="devPanel"><div id="devBar" style="color:#4fc3f7">開發者模式已開啟　<button id="devOut" style="text-decoration:underline">退出</button></div>
+<label>自選音樂（可略過，預設使用內建音樂）<br><input type="file" id="file" accept="audio/*" style="font-size:12px;margin-top:4px"></label>
 <label>譜面微調 <b id="offv">0</b> ms<br><input type="range" id="off" min="-300" max="300" step="10" value="0"></label>
 <label><input type="checkbox" id="rec"> 錄譜模式（空白鍵打點）</label>
-<button class="big" id="edBtn">🛠 譜面編輯</button></div>
+<button class="big" id="edBtn">譜面編輯</button></div>
 <div id="status"></div></div></div>
-<div class="ov hide" id="pauseOv"><div style="font-size:32px;font-weight:900;color:#fc3">⏸ 暫停中</div><button class="big" id="resumeBtn">▶ 繼續</button><button class="big volOpen" style="background:#b9e08a">🔊 音量</button><button class="big" id="restartBtn" style="background:#8bd">🔄 重新開始</button><button class="big" id="pHomeBtn" style="background:#4fc3f7">🏠 回到首頁</button></div>
+<div class="ov hide" id="pauseOv"><div style="font-size:32px;font-weight:900;color:#fc3">暫停中</div><button class="big" id="resumeBtn">繼續</button><button class="big volOpen" style="background:#b9e08a">音量</button><button class="big" id="restartBtn" style="background:#8bd">重新開始</button><button class="big" id="pHomeBtn" style="background:#4fc3f7">回到首頁</button></div>
 <div class="ov hide" id="saveOv"><div class="saveHint">用手指<b>長按</b>下面的圖片<br>選「<b>加入照片</b>」或「<b>下載圖片</b>」</div><img id="saveImg" alt="成績圖"><button class="big" id="saveClose">完成</button></div>
-<div class="ov hide" id="endOv"><img id="endImg" alt="成績圖"><div id="endBot"><div id="endBtns2"><button class="mini" id="imgBtn">📷 下載成績圖</button><button class="mini" id="phSwap">🔄 換一張</button><button class="mini" id="phToggle">🙈 不要照片</button><button class="mini" id="xlsBtn">📊 匯出治療師報表</button></div><div id="endBtns"><button class="big" id="againBtn">再玩一次</button><button class="big" id="homeBtn" style="background:#4fc3f7">回到首頁</button></div></div></div>
-<!-- 音量調整：封面與暫停畫面共用同一個視窗 -->
-<div class="ov hide" id="volOv"><div class="tcard" id="volCard"><div class="tt">🔊 音量調整</div>
-<div class="vrow"><span class="vl">🎵 音樂</span><input type="range" min="0" max="100" step="5" data-k="music"><b class="vv"></b></div>
-<div class="vrow"><span class="vl">🔔 節拍器</span><input type="range" min="0" max="100" step="5" data-k="metro"><b class="vv"></b></div>
-<div class="vrow"><span class="vl">✨ 音效</span><input type="range" min="0" max="100" step="5" data-k="sfx"><b class="vv"></b></div>
+<div class="ov hide" id="endOv"><img id="endImg" alt="成績圖"><div id="endBot"><div id="endBtns2"><button class="mini" id="imgBtn">下載成績圖</button><button class="mini" id="phSwap">換一張</button><button class="mini" id="phToggle">不要照片</button><button class="mini" id="xlsBtn">匯出治療師報表</button></div><div id="endBtns"><button class="big" id="againBtn">再玩一次</button><button class="big" id="homeBtn" style="background:#4fc3f7">回到首頁</button></div></div></div>
+<!-- 設定：封面左上角齒輪打開；音量、鏡頭視窗會疊在它上面，關掉後回到這裡（所以要排在 volOv 前面） -->
+<div class="ov hide" id="setOv"><div class="tcard" id="setCard"><div class="tt">設定</div>
+<div class="srow"><span class="sl">節拍器</span><button class="mtb" data-m="1">開</button><button class="mtb" data-m="0">關</button></div>
+<div class="srow"><span class="sl">音量</span><button class="sgo volOpen">調整音量 ›</button></div>
+<div class="srow"><span class="sl">鏡頭</span><button class="sgo camOpen">選擇鏡頭 ›</button></div>
+<div class="srow"><span class="sl">靈敏度</span><button class="snb" data-s="low">低</button><button class="snb" data-s="mid">中</button><button class="snb" data-s="high">高</button></div>
+<div class="sTip">握拳常常抓不到時，選「高」會比較容易</div></div>
+<button class="big" id="setDone">✓ 好了</button></div>
+<!-- 音量調整：設定與暫停畫面共用同一個視窗 -->
+<div class="ov hide" id="volOv"><div class="tcard" id="volCard"><div class="tt">音量調整</div>
+<div class="vrow"><span class="vl">音樂</span><input type="range" min="0" max="100" step="5" data-k="music"><b class="vv"></b></div>
+<div class="vrow"><span class="vl">節拍器</span><input type="range" min="0" max="100" step="5" data-k="metro"><b class="vv"></b></div>
+<div class="vrow"><span class="vl">音效</span><input type="range" min="0" max="100" step="5" data-k="sfx"><b class="vv"></b></div>
 <div id="volTip"></div></div>
 <button class="big" id="volDone">✓ 好了</button></div>
 <!-- 帳號：登入視窗、內建瀏覽器提示、暱稱與資料使用說明、帳號選單 -->
-<div class="ov hide" id="loginOv"><div class="tcard acard"><div class="tt">👤 登入</div>
+<div class="ov hide" id="loginOv"><div class="tcard acard"><div class="tt">登入</div>
 <div class="tx">登入後，每次玩的紀錄都會幫你保存，也可以讓家人或治療師一起看你的進步。<br><span class="sm">不登入也可以照常玩。</span></div>
 <button class="gbtn" id="googleBtn" disabled>準備中…</button><div class="amsg" id="loginMsg" style="display:none"></div></div>
 <button class="lnk" id="loginClose">← 先不要，直接玩</button></div>
 <div class="ov hide" id="inappOv"><div class="tcard acard"><div class="tt">請改用瀏覽器開啟</div>
 <div class="tx"><span id="inappName">LINE</span> 裡面沒辦法用 Google 帳號登入。<br>請改用手機的瀏覽器（Safari 或 Chrome）開啟遊戲。</div>
 <button class="big" id="inappOpen">用瀏覽器開啟</button>
-<div class="tx sm" id="inappHow"></div><button class="gbtn2" id="inappCopy">📋 複製網址</button></div>
+<div class="tx sm" id="inappHow"></div><button class="gbtn2" id="inappCopy">複製網址</button></div>
 <button class="lnk" id="inappClose">← 先不登入，直接玩</button></div>
 <div class="ov hide" id="nickOv"><div class="tcard acard"><div class="tt" id="nickTitle">使用前請先看看</div>
 <div id="consentBox"><ul class="consent">
@@ -63,40 +71,40 @@
 <label class="nickL">你的暱稱<span class="sm">（加油團會看到這個名字，最多 12 個字）</span><input id="nickIn" maxlength="24" autocomplete="nickname" placeholder="例如：王阿姨"></label>
 <div class="amsg" id="nickErr"></div></div>
 <button class="big" id="nickOk">✓ 我同意</button><button class="lnk" id="nickNo">先不要，不登入直接玩</button></div>
-<div class="ov hide" id="acctMenuOv"><div class="tcard acard"><div class="tt">👤 <span id="menuNick"></span>，你好</div>
+<div class="ov hide" id="acctMenuOv"><div class="tcard acard"><div class="tt"><span id="menuNick"></span>，你好</div>
 <div class="tx sm" id="menuMail"></div>
-<button class="gbtn2" id="menuNickBtn">✏️ 改暱稱</button><button class="gbtn2" id="menuOut">登出</button></div>
+<button class="gbtn2" id="menuNickBtn">改暱稱</button><button class="gbtn2" id="menuOut">登出</button></div>
 <button class="big" id="menuClose">✓ 好了</button></div>
-<!-- 選歌：點一下歌曲＝選這首並直接試聽 -->
-<div class="ov hide" id="songOv"><div class="tcard" id="songCard"><div class="tt">🎵 選一首歌</div>
-<div class="songTip">點一下歌曲就會播放試聽</div>
+<!-- 選歌：點一下歌曲＝選這首並直接播放 -->
+<div class="ov hide" id="songOv"><div class="tcard" id="songCard"><div class="tt">選一首歌</div>
+<div class="songTip">點一下歌曲，就會播放那一首</div>
 <div id="songTabs"></div>
 <div id="songList"></div>
-<button id="songRand">🎲 隨機選一首</button></div>
+<button id="songRand">隨機選一首</button></div>
 <button class="big" id="songDone">✓ 好了</button></div>
-<!-- 選鏡頭：封面與練習說明畫面共用 -->
-<div class="ov hide" id="camOv"><div class="tcard" id="camCard"><div class="tt">📷 選擇鏡頭</div>
+<!-- 選鏡頭：設定與練習說明畫面共用 -->
+<div class="ov hide" id="camOv"><div class="tcard" id="camCard"><div class="tt">選擇鏡頭</div>
 <video id="camPrev" playsinline muted></video>
 <div id="camList"></div>
 <div id="camTip"></div></div>
 <button class="big" id="camDone">✓ 好了</button></div>
-<div class="ov" id="tapOv"><div id="tapTxt">👆 點一下畫面開始</div><div id="tapSub">（或按任意鍵）</div></div>
-<div class="ov hide" id="tutOv"><div class="tcard"><div class="tBig">跟著節奏數到 <b>8</b> 握拳！</div><div class="tBig go" id="tutL2">比讚三秒開始練習吧！</div><div id="tutCam" class="tc">正在開啟鏡頭…</div><button class="lnk camOpen" id="tutCamBtn">📷 鏡頭不對？換一個</button></div>
-<button class="big" id="tutGo">▶ 開始練習</button><div id="tutThumb" style="display:contents"><div class="tAlt" id="tutAlt">也可以按<b>空白鍵</b></div><div class="thumbBox"><div class="thumbBar"><div class="thumbFill"></div></div><div class="thumbLbl">👍 比讚進度</div></div></div><button class="big" id="tutSkip" style="background:#4fc3f7;font-size:17px;padding:10px 20px">跳過練習（沿用上次的調整）</button><button class="lnk" id="tutBack">← 回到首頁</button></div>
+<div class="ov" id="tapOv"><div id="tapTxt">點一下畫面開始</div><div id="tapSub">（或按任意鍵）</div></div>
+<div class="ov hide" id="tutOv"><div class="tcard"><div class="tBig">跟著節奏數到 <b>8</b> 握拳！</div><div class="tBig go" id="tutL2">比讚三秒開始練習吧！</div><div id="tutCam" class="tc">正在開啟鏡頭…</div><button class="lnk camOpen" id="tutCamBtn">鏡頭不對？換一個</button></div>
+<button class="big" id="tutGo">開始練習</button><div id="tutThumb" style="display:contents"><div class="tAlt" id="tutAlt">也可以按<b>空白鍵</b></div><div class="thumbBox"><div class="thumbBar"><div class="thumbFill"></div></div><div class="thumbLbl">比讚進度</div></div></div><button class="big" id="tutSkip" style="background:#4fc3f7;font-size:17px;padding:10px 20px">跳過練習（沿用上次的調整）</button><button class="lnk" id="tutBack">← 回到首頁</button></div>
 <div class="ov hide" id="tutFlipOv"><div class="tcard"><div class="tBig">數到 <b class="fl">4</b> 翻手掌！</div><div class="tBig">數到 <b>8</b> 握拳！</div><div class="tBig go" id="tfL2">比讚三秒繼續練習吧！</div></div>
-<button class="big" id="tfGo">▶ 繼續練習</button><div class="tAlt" id="tfAlt">也可以按<b>空白鍵</b></div><div class="thumbBox"><div class="thumbBar"><div class="thumbFill"></div></div><div class="thumbLbl">👍 比讚進度</div></div><button class="lnk" id="tfBack">← 回到首頁</button></div>
-<div class="ov hide" id="tutDoneOv"><div class="tcard"><div class="tt" id="tdT"></div><div class="tx" id="tdX"></div></div><button class="big" id="tdGo">▶ 開始遊戲</button><button class="big" id="tdAgain" style="background:#8bd;font-size:18px;padding:10px 24px">再練一次</button><div id="tdThumb" style="display:contents"><div class="tAlt">也可以按<b>空白鍵</b>，或對鏡頭<b>比讚 3 秒</b></div><div class="thumbBox"><div class="thumbBar"><div class="thumbFill"></div></div><div class="thumbLbl">👍 比讚進度</div></div></div></div>
+<button class="big" id="tfGo">繼續練習</button><div class="tAlt" id="tfAlt">也可以按<b>空白鍵</b></div><div class="thumbBox"><div class="thumbBar"><div class="thumbFill"></div></div><div class="thumbLbl">比讚進度</div></div><button class="lnk" id="tfBack">← 回到首頁</button></div>
+<div class="ov hide" id="tutDoneOv"><div class="tcard"><div class="tt" id="tdT"></div><div class="tx" id="tdX"></div></div><button class="big" id="tdGo">開始遊戲</button><button class="big" id="tdAgain" style="background:#8bd;font-size:18px;padding:10px 24px">再練一次</button><div id="tdThumb" style="display:contents"><div class="tAlt">也可以按<b>空白鍵</b>，或對鏡頭<b>比讚 3 秒</b></div><div class="thumbBox"><div class="thumbBar"><div class="thumbFill"></div></div><div class="thumbLbl">比讚進度</div></div></div></div>
 <div id="edOv">
-<div class="er"><b style="font-size:17px;flex:1">🛠 譜面編輯器</b><button class="eb red" style="flex:none;padding:8px 14px" onclick="edClose()">✕ 返回</button></div>
+<div class="er"><b style="font-size:17px;flex:1">譜面編輯器</b><button class="eb red" style="flex:none;padding:8px 14px" onclick="edClose()">✕ 返回</button></div>
 <div style="font-size:12px;color:#bcd">點波形＝移動播放線（或開啟「點波形新增」直接加拍點）　點紅線＝選取　拖紅線＝移動　<span style="color:#f66">紅線 = 第 7 拍抓捕點</span>，播放時每個紅線會有「滴」聲，方便對拍。</div>
 <div id="edInfo" style="font-size:13px;font-weight:900;background:#0d1a0d;padding:6px;border-radius:6px;line-height:1.5"></div>
 <canvas id="edCv"></canvas>
-<div class="er"><button class="eb" onclick="edJump(-1)">⏮ 上一個</button><button class="eb pri" id="edPlayBtn" onclick="edToggle()">▶ 播放</button><button class="eb" onclick="edJump(1)">下一個 ⏭</button><button class="eb" onclick="edZoom(1/1.5)">－</button><button class="eb" onclick="edZoom(1.5)">＋</button></div>
+<div class="er"><button class="eb" onclick="edJump(-1)">上一個</button><button class="eb pri" id="edPlayBtn" onclick="edToggle()">播放</button><button class="eb" onclick="edJump(1)">下一個</button><button class="eb" onclick="edZoom(1/1.5)">－</button><button class="eb" onclick="edZoom(1.5)">＋</button></div>
 <div class="er"><button class="eb pri" onclick="edAdd()" style="font-size:15px">＋ 新增拍點<br><small>（加在播放線位置）</small></button><button class="eb red" onclick="edDel()" style="font-size:15px">－ 刪除拍點<br><small>（刪除黃色選取的）</small></button></div>
 <div class="er"><button class="eb" id="edTapBtn" onclick="edTap()">點波形新增：關</button><button class="eb on" id="edSnapBtn" onclick="edSnap()">吸附拍點：開</button></div>
 <div class="er"><span>選取微調</span><button class="eb" onclick="edNudge(-50)">−50</button><button class="eb" onclick="edNudge(-10)">−10</button><button class="eb" onclick="edNudge(10)">+10</button><button class="eb" onclick="edNudge(50)">+50</button><span style="min-width:24px">ms</span></div>
 <div class="er"><span>整首偏移</span><button class="eb" onclick="edShift(-50)">−50</button><button class="eb" onclick="edShift(-10)">−10</button><button class="eb" onclick="edShift(10)">+10</button><button class="eb" onclick="edShift(50)">+50</button><span style="min-width:24px">ms</span></div>
-<div class="er"><button class="eb pri" onclick="edSave()">💾 儲存</button><button class="eb" onclick="edCopy()">📋 複製</button><button class="eb" onclick="edImport()">📥 匯入</button><button class="eb red" onclick="edReset()">↺ 還原</button></div>
+<div class="er"><button class="eb pri" onclick="edSave()">儲存</button><button class="eb" onclick="edCopy()">複製</button><button class="eb" onclick="edImport()">匯入</button><button class="eb red" onclick="edReset()">↺ 還原</button></div>
 <textarea id="edTxt" placeholder="複製／匯入用：貼上時間陣列後按「匯入」"></textarea>
 <div id="edMsg" style="font-size:12px;color:#fc6;min-height:16px"></div>
 <div style="font-size:11px;color:#8a9">電腦鍵盤：空白＝播放/暫停　M＝新增　Delete＝刪除　←→＝微調 10ms（Shift 50ms）　↑↓＝上/下一個</div>
@@ -105,22 +113,23 @@
 
 <!-- 程式：依序載入，順序不可調換（後面的檔案會用到前面定義的變數） -->
 <!-- ?v= 是版本號：GitHub Pages 會讓瀏覽器快取 CSS/JS 約 10 分鐘，每次發布前要把所有 ?v= 一起改成新值，玩家才會拿到新檔 -->
-<script src="js/core.js?v=20261216b"></script>
-<script src="js/gesture.js?v=20261216b"></script>
-<script src="js/audio.js?v=20261216b"></script>
-<script src="js/judge.js?v=20261216b"></script>
-<script src="js/metronome.js?v=20261216b"></script>
-<script src="js/render.js?v=20261216b"></script>
-<script src="js/ending.js?v=20261216b"></script>
-<script src="js/flow.js?v=20261216b"></script>
-<script src="js/celebrate.js?v=20261216b"></script>
-<script src="js/report.js?v=20261216b"></script>
-<script src="js/photo.js?v=20261216b"></script>
-<script src="js/bgm.js?v=20261216b"></script>
-<script src="js/songs.js?v=20261216b"></script>
-<script src="js/fb.js?v=20261216b"></script>
-<script src="js/account.js?v=20261216b"></script>
-<script src="js/editor.js?v=20261216b"></script>
-<script src="js/dev.js?v=20261216b"></script>
-<script src="js/main.js?v=20261216b"></script>
+<script src="js/core.js?v=20261216z"></script>
+<script src="js/gesture.js?v=20261216z"></script>
+<script src="js/audio.js?v=20261216z"></script>
+<script src="js/judge.js?v=20261216z"></script>
+<script src="js/metronome.js?v=20261216z"></script>
+<script src="js/render.js?v=20261216z"></script>
+<script src="js/scene-rice.js?v=20261216z"></script>
+<script src="js/ending.js?v=20261216z"></script>
+<script src="js/flow.js?v=20261216z"></script>
+<script src="js/celebrate.js?v=20261216z"></script>
+<script src="js/report.js?v=20261216z"></script>
+<script src="js/photo.js?v=20261216z"></script>
+<script src="js/bgm.js?v=20261216z"></script>
+<script src="js/songs.js?v=20261216z"></script>
+<script src="js/fb.js?v=20261216z"></script>
+<script src="js/account.js?v=20261216z"></script>
+<script src="js/editor.js?v=20261216z"></script>
+<script src="js/dev.js?v=20261216z"></script>
+<script src="js/main.js?v=20261216z"></script>
 </body></html>

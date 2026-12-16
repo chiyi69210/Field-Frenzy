@@ -17,11 +17,11 @@ async function openEditor(){
  $('edOv').style.display='flex';$('edSnapBtn').style.display=chartKind==='embed'?'':'none';edMsg('');edLoop();
 }
 function edClose(){if(ed.dirty&&!confirm('還有修改尚未儲存，確定要離開嗎？'))return;edStop();ed.on=0;$('edOv').style.display='none';
- $('status').textContent=savedChart()?'✔ 將使用你儲存的自訂譜面':''}
-function edStop(){if(ed.src){try{ed.src.onended=null;ed.src.stop()}catch(e){}ed.src=null}ed.clicks.forEach(o=>{try{o.stop()}catch(e){}});ed.clicks=[];if(ed.play)ed.pos=AC.currentTime-ed.epT;ed.play=false;$('edPlayBtn').textContent='▶ 播放'}
+ $('status').textContent=savedChart()?'將使用你儲存的自訂譜面':''}
+function edStop(){if(ed.src){try{ed.src.onended=null;ed.src.stop()}catch(e){}ed.src=null}ed.clicks.forEach(o=>{try{o.stop()}catch(e){}});ed.clicks=[];if(ed.play)ed.pos=AC.currentTime-ed.epT;ed.play=false;$('edPlayBtn').textContent='播放'}
 function edPlay(from){
  edStop();ed.pos=Math.max(0,Math.min(from,buf.duration-.2));
- const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);s.start(0,ed.pos);ed.src=s;ed.epT=AC.currentTime-ed.pos;ed.play=true;$('edPlayBtn').textContent='⏸ 暫停';
+ const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);s.start(0,ed.pos);ed.src=s;ed.epT=AC.currentTime-ed.pos;ed.play=true;$('edPlayBtn').textContent='暫停';
  for(const m of ed.marks)if(m>ed.pos){const t=AC.currentTime+(m-ed.pos),o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1200;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.1);ed.clicks.push(o)}
 }
 const edToggle=()=>ed.play?edStop():edPlay(ed.pos);
@@ -38,14 +38,14 @@ function edJump(d){if(!ed.marks.length)return;ed.sel=Math.max(0,Math.min(ed.mark
 function edZoom(f){const w=ec.clientWidth,o=ed.pps;ed.pps=Math.max(20,Math.min(500,o*f));ed.view+=w/2*(1/o-1/ed.pps)}
 function edTap(){ed.tapAdd=!ed.tapAdd;$('edTapBtn').textContent='點波形新增：'+(ed.tapAdd?'開':'關');$('edTapBtn').classList.toggle('on',ed.tapAdd)}
 function edSnap(){ed.snap=!ed.snap;$('edSnapBtn').textContent='吸附拍點：'+(ed.snap?'開':'關');$('edSnapBtn').classList.toggle('on',ed.snap)}
-function edSave(){try{localStorage.setItem('molechart:'+chartKey(),JSON.stringify(ed.marks.map(m=>+m.toFixed(3))));ed.dirty=false;edMsg('✔ 已儲存！按「返回」後開始遊戲即可使用')}catch(e){edMsg('此瀏覽器無法儲存，請用「複製」自行保存')}}
+function edSave(){try{localStorage.setItem('molechart:'+chartKey(),JSON.stringify(ed.marks.map(m=>+m.toFixed(3))));ed.dirty=false;edMsg('已儲存！按「返回」後開始遊戲即可使用')}catch(e){edMsg('此瀏覽器無法儲存，請用「複製」自行保存')}}
 function edReset(){if(!confirm('要還原成自動偵測的預設譜面嗎？（會清除你儲存的版本）'))return;try{localStorage.removeItem('molechart:'+chartKey())}catch(e){}ed.marks=defChart();ed.sel=0;ed.dirty=false;edMsg('已還原預設');edRefresh()}
 function edCopy(){const s='['+ed.marks.map(m=>m.toFixed(2)).join(', ')+']',x=$('edTxt');x.style.display='block';x.value=s;x.select();try{navigator.clipboard.writeText(s);edMsg('已複製到剪貼簿')}catch(e){edMsg('請手動複製文字框內容')}}
 function edImport(){const x=$('edTxt');if(x.style.display!=='block'){x.style.display='block';edMsg('請在文字框貼上時間陣列，再按一次「匯入」');return}
  const a=(x.value.match(/\d+(\.\d+)?/g)||[]).map(Number).sort((p,q)=>p-q);if(!a.length){edMsg('找不到數字');return}ed.marks=a;ed.sel=0;edDirty();edRefresh();edMsg('已匯入 '+a.length+' 個標記')}
 function edInfoTxt(pos){
- let s=`⏱ ${pos.toFixed(2)} 秒　共 ${ed.marks.length} 個標記`;
- if(ed.sel>=0){const m=ed.marks[ed.sel],pv=ed.sel>0?ed.marks[ed.sel-1]:null;s+=`<br>🔴 選取 #${ed.sel+1}：${m.toFixed(3)} 秒`+(pv!=null?`　距上一個 ${(m-pv).toFixed(2)} 秒`+(chartKind==='embed'?`（約 ${(Math.round((m-pv)/BEAT_P*10)/10)} 拍）`:''):'')}
+ let s=`${pos.toFixed(2)} 秒　共 ${ed.marks.length} 個標記`;
+ if(ed.sel>=0){const m=ed.marks[ed.sel],pv=ed.sel>0?ed.marks[ed.sel-1]:null;s+=`<br>選取 #${ed.sel+1}：${m.toFixed(3)} 秒`+(pv!=null?`　距上一個 ${(m-pv).toFixed(2)} 秒`+(chartKind==='embed'?`（約 ${(Math.round((m-pv)/BEAT_P*10)/10)} 拍）`:''):'')}
  $('edInfo').innerHTML=s}
 function edDraw(){
  const dpr=devicePixelRatio||1,w=ec.clientWidth,h=ec.clientHeight;if(ec.width!==Math.round(w*dpr)){ec.width=Math.round(w*dpr);ec.height=Math.round(h*dpr)}

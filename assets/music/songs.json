@@ -1,7 +1,7 @@
 [
   {
     "id": "porch",
-    "title": "Morning on the Porch",
+    "title": "門廊的早晨",
     "file": "morning-on-the-porch.mp3",
     "bpm": 80.0534,
     "firstBeat": 12.622,
@@ -11,7 +11,8 @@
   },
   {
     "id": "rice-field-afternoon",
-    "title": "Rice Field Afternoon",
+    "title": "午後稻田",
+    "scene": "rice",
     "file": "songs/rice-field-afternoon.mp3",
     "bpm": 120,
     "firstBeat": 12.174,
@@ -20,7 +21,7 @@
   },
   {
     "id": "steps-on-the-plaza",
-    "title": "Steps on the Plaza",
+    "title": "散步到廣場",
     "file": "songs/steps-on-the-plaza.mp3",
     "bpm": 80,
     "firstBeat": 12.569,
@@ -29,11 +30,29 @@
   },
   {
     "id": "shadows-on-clay",
-    "title": "Shadows on Clay",
+    "title": "泥土上的影子",
     "file": "songs/shadows-on-clay.mp3",
     "bpm": 120,
     "firstBeat": 8.094,
     "end": 56.0,
     "dur": 60.32
+  },
+  {
+    "id": "sunny-porch",
+    "title": "曬太陽",
+    "file": "the-sunny-porch.mp3",
+    "bpm": 82,
+    "firstBeat": 6.115,
+    "end": 59.6,
+    "dur": 62.33
+  },
+  {
+    "id": "sunset-street",
+    "title": "夕陽下彼條街",
+    "file": "songs/sunset-street.mp3",
+    "bpm": 86,
+    "firstBeat": 11.308,
+    "end": 103.5,
+    "dur": 106.27
   }
 ]

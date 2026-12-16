@@ -125,7 +125,7 @@ function drawStrawHat(c,x,y,w,ang){
 /* 結算畫面的照片按鈕：有照片才顯示；只有一張可選時不顯示「換一張」 */
 function phUI(){
  const has=phRank.length>0;$('phSwap').style.display=has&&!phOff&&phRank.length>1?'':'none';
- $('phToggle').style.display=has?'':'none';$('phToggle').textContent=phOff?'🙂 放上照片':'🙈 不要照片'}
+ $('phToggle').style.display=has?'':'none';$('phToggle').textContent=phOff?'放上照片':'不要照片'}
 function phRefresh(){
  phUI();if(!document.body.classList.contains('ended'))return;
  resultCv=makeResultCanvas();$('endImg').src=resultCv.toDataURL('image/png');prepResultFile();

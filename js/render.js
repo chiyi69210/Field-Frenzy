@@ -2,7 +2,8 @@
    注意：所有 js 檔都是一般 <script>（非 module），共用同一個全域範圍，載入順序見 index.html，不可任意調換。 */
 /* ===== 美術：Pixelshire 風向量卡通＋「地球輪軸」與「天空輪軸」 ===== */
 const cv=$('cv'),cx=cv.getContext('2d'),cvC=$('coverCv'),cxC=cvC.getContext('2d');
-const PI=Math.PI,TAU=PI*2,OMEGA=.2;
+const PI=Math.PI,TAU=PI*2,OMEGA=.1, // 地球與街景的轉速（弧度／秒）：約 63 秒轉一圈，慢一點看了比較不會暈
+ STEP=.85;   // 農夫、老鼠跑一步循環幾秒：要跟地球轉速搭配，地球轉慢了腳步也要慢，不然會像在原地打滑
 let songDur=176.85,skyT=0,MX=0,MY=0,TINT=[255,255,255,0],bursts=[];
 /* ===== 畫面效能：最多 60 fps；偵測到裝置跟不上時自動降級（解析度 → 裝飾 → 30 fps），並記住等級 ===== */
 const MOBILE=matchMedia('(pointer:coarse)').matches; // 手機、平板：預設就用較省電的設定，減少發熱
@@ -110,6 +111,7 @@ function drawFarmer(c,u,rc,P){
  circ(c,ex,ey,rr_,null,tn('#e8473d'),4);circ(c,hxp,hyp,5,skin);
  c.restore()}
 function drawMole(c,u,rc,st,hold){
+ if(isRice())return drawDuck(c,u,rc,st); // 稻田場景改畫鴨子（scene-rice.js）
  c.save();c.scale(u,u);const B=tn('#a8744a'),run=st==='run'?1.3:1,r2=rc*1.3*run,bob=-Math.abs(Math.sin(r2))*3;
  const leg=(x,ph)=>{const s=Math.sin(r2+ph),l=Math.max(0,Math.cos(r2+ph));limb(c,x,-12+bob,x-s*13,-3-l*7,7,tn('#8a5c36'));circ(c,x-s*13-2,-3-l*7,4,tn('#8a5c36'))};
  leg(16,PI);leg(-16,0);
@@ -173,6 +175,7 @@ function drawTutCount(c,W,H,o){
  c.font=`800 ${sz}px Fredoka,"Noto Sans TC",sans-serif`;c.lineWidth=sz*.12;c.strokeStyle='#fff';c.strokeText(a,x0,0);c.fillStyle='#e07a1f';c.fillText(a,x0,0);
  c.font=`800 ${sz*.45}px Fredoka,"Noto Sans TC",sans-serif`;c.lineWidth=sz*.08;c.strokeText(b,x0+aw,sz*.18);c.fillStyle='#a8774a';c.fillText(b,x0+aw,sz*.18);
  c.restore()}
+const COVER_CHARS=false; // 封面要不要畫老鼠和農夫：選項按鈕會擋住他們，先拿掉讓畫面乾淨；改成 true 就會回來
 function renderWorld(c,W,H,d,o){
  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
  const live=o.hud&&playing&&o.j>0,pu=live?Math.exp(-beatPh*5):0,strong=o.j===4||o.j===8,shk=Math.max(0,1-(o.n-fx.shakeT)/.35);
@@ -181,13 +184,13 @@ function renderWorld(c,W,H,d,o){
  const hop=live?(strong?10:6)*pu:0;
  const g=geo(W,H,o.cover),ck=o.ck;TINT=K(TINTK,o.tm);
  const tutBg=(tut||shown('tutOv')||shown('tutFlipOv')||shown('tutDoneOv'))&&!o.cover&&!o.ending; // 練習關（含練習說明、練習完成畫面）：不畫會轉動的天空、地球與角色，改用深綠色純色背景（淺色會讓數拍圈圈的亮燈看不清楚），讓玩家專心聽節拍
- if(tutBg){c.fillStyle='#1f4a2c';c.fillRect(0,0,W,H)}else{drawSkyCached(c,g,o.tm,ck,o.sunTh,d);drawPlanet(c,g,ck*OMEGA)}
+ if(tutBg){c.fillStyle='#1f4a2c';c.fillRect(0,0,W,H)}else{drawSkyCached(c,g,o.tm,ck,o.sunTh,d);(isRice()&&!o.cover?drawRicePlanet:drawPlanet)(c,g,ck*OMEGA)}
  if(tutBg&&o.hud&&playing&&o.ts>=0)drawTutCount(c,W,H,o); // 練習次數畫在畫面中間，不會擋到數拍子的圈圈
  if(o.ending){drawFinale(c,g,W,o.n,o.n-ending);return}
  const u=W/390*(o.cover?1.08:1),Rc=g.Rp*.97,on=dx=>{const a=Math.asin(Math.max(-.95,Math.min(.95,dx/Rc)));return{x:g.px+Rc*Math.sin(a),y:g.py-Rc*Math.cos(a),a}};
- const fdx=o.fdx,F=on(fdx),Mo=on(fdx-o.gap),rc=ck*TAU/.55;
+ const fdx=o.fdx,F=on(fdx),Mo=on(fdx-o.gap),rc=ck*TAU/STEP;
  if(tutBg){const tc=tutCountPos(W,H);MX=W/2;MY=tc.y} // 練習關不畫農夫和老鼠；打擊光圈、粒子改從練習次數的位置冒出來
- else{
+ else if(!o.cover||COVER_CHARS){
  const sh=(p,w)=>{c.save();c.translate(p.x,p.y);c.rotate(p.a);ell(c,0,1,w*u,5*u,'rgba(20,40,20,.28)');c.restore()};sh(F,24);sh(Mo,30);
  const mcx=Mo.x+Math.sin(Mo.a)*20*u,mcy=Mo.y-Math.cos(Mo.a)*20*u;MX=mcx;MY=mcy;
  c.save();c.translate(Mo.x,Mo.y);c.rotate(Mo.a);c.translate(0,-hop);drawMole(c,u,rc,o.st);c.restore();

@@ -46,15 +46,15 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 #startOv{background:none;backdrop-filter:none;justify-content:space-between;padding:0;gap:0}
 #coverCv{position:absolute;inset:0;width:100%;height:100%;z-index:0}
 #coverTop,#coverBot{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 18px;box-sizing:border-box}
-#coverTop{margin-top:6dvh;margin-top:6cqh}#coverBot{margin-bottom:4dvh;margin-bottom:4cqh}
+/* 上方留空給左上角的設定按鈕（底部約在 56px），標題要跟它拉開距離才不會黏在一起 */
+#coverTop{margin-top:max(88px,13dvh);margin-top:max(88px,13cqh)}#coverBot{margin-bottom:4dvh;margin-bottom:4cqh}
 #ttl{position:relative;display:inline-block;font-weight:900;font-size:min(15.5vw,9dvh);font-size:min(15.5cqw,9cqh);line-height:1.1;letter-spacing:.06em;filter:drop-shadow(0 7px 0 #4a2208);transform:rotate(-3deg)}
 #ttl .tl{display:block;white-space:nowrap;font-family:'Noto Sans TC',sans-serif}
 #ttl .a,#ttl .b{position:absolute;left:0;top:0}
 #ttl .a{-webkit-text-stroke:.3em #6b3410;color:#6b3410}#ttl .b{-webkit-text-stroke:.15em #fff3d6;color:#fff3d6}
 #ttl .c{position:relative;background:linear-gradient(#fff0a0 0,#ffc83a 46%,#ff9a24 50%,#ea6a12 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-#leaf{font-size:34px;margin-bottom:-12px;letter-spacing:.3em}
 #sub{background:#e8473d;color:#fff3d6;font-weight:700;font-size:16px;padding:6px 24px;border-radius:10px;border:3px solid #7a2418;box-shadow:0 4px 0 #7a2418;letter-spacing:.08em}
-#rules{background:rgba(255,243,214,.95);color:#5a3a1c;border:3px solid #7a4a22;border-radius:14px;padding:10px 16px;font-weight:700;font-size:min(18px,4.4cqw);line-height:1.55;max-width:min(92%,420px)}
+#rules{display:none;background:rgba(255,243,214,.95);color:#5a3a1c;border:3px solid #7a4a22;border-radius:14px;padding:10px 16px;font-weight:700;font-size:min(18px,4.4cqw);line-height:1.55;max-width:min(92%,420px)}
 #startBtn{font-size:30px;padding:14px 56px}
 #endOv{background:rgba(14,18,40,.45);backdrop-filter:none;justify-content:center;gap:12px;padding:10px 14px 16px;opacity:0;transition:opacity .9s ease}#endOv.show{opacity:1}
 body.endshow.camok #vidwrap{position:absolute;top:10px;right:10px;width:30%;height:auto;aspect-ratio:4/3;flex:none;z-index:45;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
@@ -95,15 +95,12 @@ body:not(.dev) #xlsBtn{display:none}
 #endBtns{display:flex;gap:10px}#endBtns .big{font-size:20px;padding:10px 22px}
 body.ended #catchBtn{visibility:hidden}
 .spb{padding:6px 10px;font-size:17px;line-height:1.15}.spb small{display:block;font-size:13px;font-weight:700}
-#diffRow,#spdRow,#metRow,#modeRow{display:flex;align-items:center;gap:8px;background:rgba(255,243,214,.95);border:3px solid #7a4a22;border-radius:14px;padding:6px 10px;color:#5a3a1c;font-weight:800;font-size:17px}
-.dfb,.spb,.mtb,.mdb{background:#e9d9b4;color:#7a5a34;font-weight:700;font-size:17px;padding:6px 20px;border-radius:10px;border:3px solid #b99a63}
+#diffRow,#spdRow,#modeRow{display:flex;align-items:center;gap:8px;background:rgba(255,243,214,.95);border:3px solid #7a4a22;border-radius:14px;padding:6px 10px;color:#5a3a1c;font-weight:800;font-size:17px}
+.dfb,.spb,.mtb,.mdb,.snb,.sgo{background:#e9d9b4;color:#7a5a34;font-weight:700;font-size:17px;padding:6px 20px;border-radius:10px;border:3px solid #b99a63}
 .mdb small{display:block;font-size:13px;font-weight:700}
 /* 音量調整：滑桿和圓鈕做大，長輩手指比較好拖 */
-#volBtn{background:#fff3d6;color:#5a3a1c;font-weight:700;font-size:15px;padding:6px 10px;border-radius:10px;border:3px solid #7a4a22;white-space:nowrap}
 #volCard{width:340px}
 /* 選鏡頭：鏡頭名稱用大按鈕列出，選中的變橘色 */
-#camBtn{background:#fff3d6;color:#5a3a1c;font-weight:700;font-size:15px;padding:6px 10px;border-radius:10px;border:3px solid #7a4a22;white-space:nowrap}
-#metRow .mtb{padding:6px 12px}
 #camCard{width:340px;max-width:92%;box-sizing:border-box}
 #camPrev{width:100%;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1);background:#222;border-radius:10px;display:block;margin:10px 0}
 #camList{display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:700}
@@ -120,7 +117,7 @@ body.ended #catchBtn{visibility:hidden}
 .vrow input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:#e0cfa6;border:2px solid #b99a63}
 .vrow input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:linear-gradient(#ffb23a,#f39c1f);border:3px solid #7a4a22}
 #volTip{font-size:14px;font-weight:700;color:#8a6a4a;text-align:center;min-height:0}
-.dfb.on,.spb.on,.mtb.on,.mdb.on{background:linear-gradient(#ffb23a,#f39c1f);color:#3b2410;border-color:#7a4a22;box-shadow:0 3px 0 #a86408}
+.dfb.on,.spb.on,.mtb.on,.mdb.on,.snb.on{background:linear-gradient(#ffb23a,#f39c1f);color:#3b2410;border-color:#7a4a22;box-shadow:0 3px 0 #a86408}
 #devPanel{display:none;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;background:rgba(20,20,30,.85);border-radius:12px;padding:8px 12px;font-size:12px}
 body.dev #devPanel{display:flex}
 #edBtn{font-size:16px!important;padding:8px 20px!important;background:linear-gradient(#8fd8ff,#4fc3f7)!important}
@@ -137,14 +134,18 @@ body:not(.dev) .devonly{display:none!important}body.dev .devonly{display:block}
 .saveHint{color:#fff3d6;font-size:22px;font-weight:800;line-height:1.5}.saveHint b{color:#ffc83a}
 #saveImg{display:block;max-width:100%;max-height:calc(100% - 190px);object-fit:contain;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
 /* ===== 選歌 ===== */
-#songBtn{display:flex;align-items:center;gap:8px;width:min(340px,100%);box-sizing:border-box;background:rgba(255,243,214,.93);border:3px solid #7a4a22;border-radius:14px;padding:7px 10px;color:#5a3a1c;font-weight:700;font-size:15px;text-align:left}
-#songBtn .sbL{flex:none}#songBtn b{flex:1;min-width:0;font-size:17px;color:#d9531a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#songBtn .sbR{flex:none;font-size:14px;background:#e9d9b4;border:2px solid #b99a63;border-radius:9px;padding:3px 8px;color:#7a5a34}
+#songRow{display:flex;align-items:stretch;gap:6px;width:min(340px,100%);background:rgba(255,243,214,.95);border:3px solid #7a4a22;border-radius:14px;padding:6px}
+.sAr{flex:none;width:50px;min-height:52px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#ffb23a,#f39c1f);color:#3b2410;border:3px solid #7a4a22;border-radius:11px;box-shadow:0 3px 0 #a86408}
+.sAr svg{width:28px;height:28px}.sAr:active{transform:translateY(2px);box-shadow:0 1px 0 #a86408}
+#songBtn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;color:#5a3a1c;font-weight:700}
+#songBtn b{max-width:100%;font-size:18px;line-height:1.25;color:#c74a12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbI{display:flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap}
+.sbR{color:#7a5a34;text-decoration:underline;margin-left:3px}#songRow.play .sbR{color:#2f7d36;text-decoration:none}
+.stars{color:#e08a00;letter-spacing:.02em}.stars i{font-style:normal;color:#d8c39a}
 #songCard{width:360px;max-width:94%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 110px)}
 .songTip{text-align:center;font-size:15px;font-weight:700;color:#8a6a4a}
 #songTabs{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
-.stab{background:#e9d9b4;color:#7a5a34;font-weight:700;font-size:15px;padding:5px 8px;border-radius:10px;border:3px solid #b99a63}
-.stab small{margin-left:4px;font-size:12px;opacity:.75}
+.stab{background:#e9d9b4;color:#7a5a34;font-weight:700;font-size:18px;padding:6px 10px;border-radius:10px;border:3px solid #b99a63}
 .stab.on{background:linear-gradient(#ffb23a,#f39c1f);color:#3b2410;border-color:#7a4a22}
 #songList{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:80px;padding:2px;-webkit-overflow-scrolling:touch}
 .song{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fffaf0;border:3px solid #d8c39a;border-radius:12px;padding:10px 44px 10px 12px;color:#5a3a1c;flex:none}
@@ -160,18 +161,27 @@ body:not(.dev) .devonly{display:none!important}body.dev .devonly{display:block}
 /* 矮螢幕（例如 iPhone SE、375×667）：封面多了「歌曲」一列後，「開始遊戲」會被擠出畫面，所以縮小間距。
    用 @container 以遊戲框的高度判斷（電腦上遊戲框固定 740 高，也一起套用） */
 @container (max-height:760px){
- #coverTop{margin-top:2cqh;gap:6px}#coverBot{margin-bottom:2cqh;gap:6px}
- #leaf{font-size:28px}#sub{padding:4px 20px;font-size:15px}#rules{padding:5px 12px}
- #diffRow,#spdRow,#metRow,#modeRow{padding:4px 10px}#songBtn{padding:5px 10px}
+ #coverTop{margin-top:84px;gap:14px}#coverBot{margin-bottom:2cqh;gap:6px}
+ #sub{padding:4px 20px;font-size:15px}#rules{padding:5px 12px}
+ #diffRow,#spdRow,#modeRow{padding:4px 10px}#songRow{padding:4px 6px}.sAr{min-height:46px}
  #startBtn{padding:9px 40px}
 }
 @container (max-height:660px){ /* 更矮的手機（例如 360×640）：標題再縮小一點 */
- #ttl{font-size:min(13cqw,7.5cqh)}#leaf{font-size:22px;margin-bottom:-8px}
+ #coverTop{margin-top:74px}#ttl{font-size:min(13cqw,7.5cqh)}
 }
+/* ===== 設定：左上角齒輪＋設定視窗 ===== */
+#setBtn{position:absolute;top:8px;left:8px;z-index:2;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:rgba(255,243,214,.93);color:#5a3a1c;border:3px solid #7a4a22;border-radius:14px;box-shadow:0 3px 0 #7a4a22}
+#setBtn svg{width:32px;height:32px}#setBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a4a22}
+body.tapwait #setBtn{visibility:hidden}
+#setCard{width:340px}
+.srow{display:flex;align-items:center;gap:8px;margin:12px 0}.sl{flex:none;width:72px;font-size:18px;font-weight:900}
+.srow button{flex:1;min-width:0;min-height:48px;padding:6px 4px;font-size:18px}
+.sTip{font-size:15px;font-weight:700;color:#7a5a34;text-align:center}
 /* ===== 帳號 ===== */
-#acctBtn{position:absolute;top:8px;right:8px;z-index:2;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,243,214,.93);color:#5a3a1c;border:3px solid #7a4a22;border-radius:14px;padding:5px 12px;font-weight:700;font-size:15px;box-shadow:0 3px 0 #7a4a22}
-#acctBtn.on{background:#fff1cf;border-color:#f39c1f;color:#d9531a}
-body.tapwait #acctBtn{visibility:hidden}
+/* 登入：放在「開始遊戲」下方，紅色和副標題同色系；比開始按鈕小，避免按錯 */
+#acctBtn{margin-top:8px;min-width:150px;max-width:80%;min-height:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#d93f35;color:#fff8e6;border:3px solid #fff3d6;border-radius:14px;padding:6px 24px;font-weight:800;font-size:19px;box-shadow:0 4px 0 #7a2418}
+#acctBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #7a2418}
+#acctBtn.on{background:#fff3d6;border-color:#7a4a22;color:#5a3a1c;box-shadow:0 4px 0 #7a4a22} /* 已登入：改用米色，不搶眼 */
 .acard{width:350px;max-width:94%;display:flex;flex-direction:column;gap:10px}
 .acard .tx{font-size:17px;line-height:1.6}.acard .sm,.nickL .sm{font-size:14px;color:#8a6a4a;font-weight:700}
 .gbtn{background:#fff;color:#3c4043;border:3px solid #7a4a22;border-radius:14px;padding:12px 16px;font-size:19px;font-weight:900;box-shadow:0 4px 0 #7a4a22}

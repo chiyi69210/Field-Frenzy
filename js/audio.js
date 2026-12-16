@@ -34,7 +34,7 @@ function sfx(type){const t=AC.currentTime,o=AC.createOscillator(),g=GAIN();
 /* ===== 音量調整視窗：音樂／節拍器／音效三條滑桿，封面與暫停畫面共用 ===== */
 function setVol(k,v){VOL[k]=v;try{localStorage.setItem('moleVol',JSON.stringify(VOL))}catch(e){}
  if(AC&&busAC===AC&&BUS[k]&&AC.state!=='closed'){const g=BUS[k].gain;g.cancelScheduledValues(AC.currentTime);g.setTargetAtTime(volGain(v),AC.currentTime,.03)} // 平滑變化，避免「啪」一聲
- if(k==='music'&&typeof bgmApplyVol==='function')bgmApplyVol()}
+ if(k==='music'&&typeof bgmApplyVol==='function')bgmApplyVol();}
 function volUI(){document.querySelectorAll('#volOv input[type=range]').forEach(r=>{const p=Math.round(VOL[r.dataset.k]*100);r.value=p;r.nextElementSibling.textContent=p+'%'})}
 function volPreview(k){ // 放開滑桿時試聽一下；暫停中不能恢復 AudioContext（會讓遊戲時間往前跑），所以不試聽
  if(paused||k==='music')return;try{ensureAC();if(AC.state!=='running')AC.resume();

@@ -23,7 +23,7 @@ function openInAppOv(kind){
  $('inappName').textContent=IN_APP_NAME[kind];
  $('inappOpen').style.display=kind==='line'?'':'none'; // 只有 LINE 有「改用瀏覽器開啟」的網址參數
  $('inappHow').innerHTML=kind==='line'?'如果沒有跳過去：點右上角「⋯」→「<b>在預設瀏覽器中開啟</b>」':'點右上角「⋯」→「<b>在瀏覽器中開啟</b>」';
- $('inappCopy').textContent='📋 複製網址';$('inappOv').classList.remove('hide')}
+ $('inappCopy').textContent='複製網址';$('inappOv').classList.remove('hide')}
 /* LINE 官方功能：網址加上 openExternalBrowser=1，LINE 會改用手機預設瀏覽器開啟 */
 $('inappOpen').onclick=()=>{const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.href=u.toString()};
 $('inappCopy').onclick=async()=>{const u=location.origin+location.pathname;let ok=false;
@@ -35,7 +35,7 @@ $('inappClose').onclick=()=>$('inappOv').classList.add('hide');
 /* ===== 登入視窗 ===== */
 function acctBtnUI(){
  const b=$('acctBtn');b.classList.toggle('on',!!acctProfile);
- b.textContent=acctProfile?'👤 '+acctProfile.nick:'👤 登入'}
+ b.textContent=acctProfile?'帳號：'+acctProfile.nick:'登入'}
 function openLogin(){
  if(acctProfile){openAcctMenu();return}
  const k=inAppKind();if(k){openInAppOv(k);return}
@@ -83,7 +83,7 @@ async function onAcctUser(u){
 function openNick(mode,nick){
  acctMode=mode;$('nickIn').value=nick||'';$('nickErr').textContent='';
  $('consentBox').style.display=mode==='consent'?'':'none';
- $('nickTitle').textContent=mode==='consent'?'使用前請先看看':'✏️ 改暱稱';
+ $('nickTitle').textContent=mode==='consent'?'使用前請先看看':'改暱稱';
  $('nickOk').textContent=mode==='consent'?'✓ 我同意':'✓ 儲存';
  $('nickNo').textContent=mode==='consent'?'先不要，不登入直接玩':'取消';
  $('acctMenuOv').classList.add('hide');$('nickOv').classList.remove('hide')}

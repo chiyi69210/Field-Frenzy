@@ -108,7 +108,7 @@ function onHands(res){
   else if(!fistPend||!edgeOn||nw-fistPend.t>350)fireFist(fistPend?fistPend.ac:sentAC)}
  else if(fistPend&&!fistLike)fistPend=null;
  else if(openLike&&gs!=='OPEN'){if(gs==='CLOSED'&&lastCamRec){lastCamRec.grip=Math.round(Math.max(0,1-gripMin/gripRef)*100);lastCamRec.flex=flexPk.map(Math.round);lastCamRec.flexOpen=flexOpenAt<1e8?Math.round(flexOpenAt):null}lastCamRec=null;gs='OPEN'}
- if(frameWarn)setG('⚠️ '+frameWarn,'warn');else setG(gs==='CLOSED'?'✊ 握拳':gs==='OPEN'?'🖐 張開':'請張開手掌',gs==='CLOSED'?'closed':gs==='OPEN'?'open':'');
+ if(frameWarn)setG(''+frameWarn,'warn');else setG(gs==='CLOSED'?'握拳':gs==='OPEN'?'張開':'請張開手掌',gs==='CLOSED'?'closed':gs==='OPEN'?'open':'');
 }
 $('calBtn').onclick=()=>{cal=[];calUntil=performance.now()+2000;calF=null};
 /* 比讚開始：在練習說明、翻掌說明、練習完成畫面對鏡頭比讚，維持 3 秒就開始。
@@ -121,7 +121,7 @@ function thumbOv(){if(!$('camOv').classList.contains('hide'))return null;return 
 function thumbGo(){const o=thumbOv();thumbReset();if(o==='tutOv')startTutorial();else if(o==='tutFlipOv')continueTutorial();else if(o==='tutDoneOv')tdPrimary().click()}
 function thumbReset(){th.acc=0;th.okT=0;thumbUI()}
 function thumbUI(){document.querySelectorAll('.thumbFill').forEach(e=>e.style.width=Math.min(100,th.acc/THUMB_NEED*100)+'%');
- document.querySelectorAll('.thumbLbl').forEach(e=>e.textContent=th.acc>0?`👍 繼續比讚… ${Math.max(0,(THUMB_NEED-th.acc)/1000).toFixed(1)} 秒`:'👍 比讚進度')}
+ document.querySelectorAll('.thumbLbl').forEach(e=>e.textContent=th.acc>0?`繼續比讚… ${Math.max(0,(THUMB_NEED-th.acc)/1000).toFixed(1)} 秒`:'比讚進度')}
 function thumbFeed(ok,t){
  const dt=th.lastT?Math.min(250,t-th.lastT):0;th.lastT=t;
  if(!thumbOv()){if(th.acc||th.okT)thumbReset();return}
@@ -234,5 +234,13 @@ function closeCamSel(){
 document.querySelectorAll('.camOpen').forEach(b=>b.onclick=openCamSel);
 $('camDone').onclick=closeCamSel;
 if(navigator.mediaDevices)navigator.mediaDevices.addEventListener('devicechange',()=>{if(shown('camOv'))renderCams()});
-$('sensBtn').onclick=()=>{sens={low:'mid',mid:'high',high:'low'}[sens];$('sensLbl').textContent={low:'低',mid:'中',high:'高'}[sens]};
+/* 靈敏度：遊戲畫面的黃色方塊和設定視窗共用，兩邊顯示要一致；存起來，玩家在設定裡選好後下次不用重選 */
+function setSens(v){sens=v;try{localStorage.setItem('moleSens',v)}catch(e){}
+ $('sensLbl').textContent={low:'低',mid:'中',high:'高'}[v];document.querySelectorAll('.snb').forEach(b=>b.classList.toggle('on',b.dataset.s===v))}
+$('sensBtn').onclick=()=>setSens({low:'mid',mid:'high',high:'low'}[sens]);
+document.querySelectorAll('.snb').forEach(b=>b.onclick=()=>setSens(b.dataset.s));
+{let v=null;try{v=localStorage.getItem('moleSens')}catch(e){}setSens(FD[v]?v:'mid')}
+/* 設定視窗 */
+$('setBtn').onclick=()=>$('setOv').classList.remove('hide');
+$('setDone').onclick=()=>$('setOv').classList.add('hide');
 

@@ -26,13 +26,14 @@ js/                 依下列順序載入（順序寫在 index.html，不可調�
   judge.js          難度、速度、判定 action()、計分、進階模式翻掌拍
   metronome.js      節拍器（滴/噠）與指示燈
   render.js         主畫面繪圖（地球輪軸/天空輪軸、農夫、老鼠）、效能自動降級
+  scene-rice.js     稻田場景與鴨子（songs.json 有 "scene":"rice" 的歌才用，目前是「午後稻田」）
   ending.js         結局動畫
   flow.js           遊戲流程、練習關（含延遲校準）
   celebrate.js      結算彩帶、紙花
   report.js         成績圖、治療師 Excel 報表（失敗時改存 CSV）
   photo.js          成績圖大頭照：遊戲中存候選照片，結束後用臉部辨識挑一張、戴上農夫帽（照片不上傳）
-  bgm.js            封面背景音樂
-  songs.js          選歌：讀取 assets/music/songs.json、選歌畫面、點歌直接試聽
+  bgm.js            封面背景音樂：整首循環播放目前選的歌
+  songs.js          選歌：讀取 assets/music/songs.json、封面左右換歌、歌曲難度星級、選歌畫面
   fb.js             Firebase 設定與「要用時才下載」（fbLoad）；本機網址加 ?fbemu 改連模擬器
   account.js        帳號：Google 登入／登出、第一次登入的暱稱與資料使用說明、LINE 等 App 內建瀏覽器提示
   editor.js         譜面編輯器（開發者模式）
@@ -44,7 +45,7 @@ assets/music/
   songs.json                 曲目清單（新增歌曲的方法見 assets/music/README.md）
   songs/                     新增的歌曲檔
   morning-on-the-porch.mp3   內建預設歌 porch（約 80 BPM，譜面 = BEAT7_EMBED）
-  the-sunny-porch.mp3        封面背景音樂
+  the-sunny-porch.mp3        曲目「曬太陽」
 ```
 
 ## 重要架構規則
@@ -53,7 +54,7 @@ assets/music/
 - **載入順序有意義**：檔案頂層會直接執行程式（例如綁定按鈕），只能用到前面檔案已定義的東西。
   新增檔案時放在正確位置，改完要確認 console 沒有 ReferenceError。
 - 時間一律以 **AudioContext.currentTime** 為準（`songTime()`），不要改用 Date 或 setTimeout 判斷拍點。
-- 設定存在 localStorage，key 前綴 `mole`（moleDiff、moleSpeed、moleMode、moleMetro、moleLat、moleLatFlip、moleCalF、moleQ、moleSong、moleAcct、molechart:*）。
+- 設定存在 localStorage，key 前綴 `mole`（moleDiff、moleSpeed、moleMode、moleMetro、moleLat、moleLatFlip、moleCalF、moleQ、moleSong、moleSens、moleAcct、molechart:*）。
   改格式時要相容舊資料。
 - **新增歌曲**：放 mp3 到 `assets/music/songs/`，在 `songs.json` 加一筆（BPM、第一個數 1 的拍），握拳點會自動算；詳見 `assets/music/README.md`。
   每首歌的 `id` 設定後不要再改（玩家選過的歌、修正過的譜面都用它辨認）。練習關也用所選歌曲的速度。

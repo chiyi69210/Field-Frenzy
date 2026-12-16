@@ -12,7 +12,7 @@ function makeResultCanvas(){
  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#74c3f2');g.addColorStop(.5,'#ffeccc');g.addColorStop(1,'#ffe2b0');c.fillStyle=g;c.fillRect(0,0,W,H);
  c.fillStyle='#8fe06a';c.beginPath();c.ellipse(W/2,H+560,W*1.05,790,0,0,TAU);c.fill();c.fillStyle='#e8c98c';c.beginPath();c.ellipse(W/2,H+560,W*1.05-60,740,0,0,TAU);c.fill();c.fillStyle='#7fd35c';c.beginPath();c.ellipse(W/2,H+560,W*1.05-90,712,0,0,TAU);c.fill();
  bigText(c,'田園大追捕',W/2,92,88,'#fff0a0','#ea6a12',1,1);
- {const sn=(sess&&sess.song)||song.title;let t=`${fmtDate((sess&&sess.date)||new Date())}　🎵 ${sn}`;c.font=F(700,32); // 歌名太長就截斷加「…」，不要超出畫面
+ {const sn=(sess&&sess.song)||song.title;let t=`${fmtDate((sess&&sess.date)||new Date())}　${sn}`;c.font=F(700,32); // 歌名太長就截斷加「…」，不要超出畫面
   if(c.measureText(t).width>940){while(t.length>4&&c.measureText(t+'…').width>940)t=t.slice(0,-1);t+='…'}txt(t,W/2,165,32,'#4a3a2a')}
  panel(80,200,920,215);
  const dShow=(sess&&sess.diff)||diff,shown=shownScore(S.score,dShow),rk=rankOf(shown),rc={S:['#ffe45c','#ff9a2e'],A:['#ff8fa3','#e8473d'],B:['#8fd8ff','#3a8fd9'],C:['#c9e8a8','#58b947']}[rk]; // 成績圖給玩家看：分數與評價都用加成後的分數
@@ -99,7 +99,7 @@ function prepResultFile(){resultFile=null;const cv=resultCv;if(cv)cv.toBlob(b=>{
 const canShareImg=f=>{try{return !!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
 function showSaveOv(){$('saveImg').src=(resultCv||makeResultCanvas()).toDataURL('image/png');$('saveOv').classList.remove('hide')}
 $('saveClose').onclick=()=>$('saveOv').classList.add('hide');
-if(isPhone())$('imgBtn').textContent='📷 存到照片';
+if(isPhone())$('imgBtn').textContent='存到照片';
 $('imgBtn').onclick=()=>{
  if(!isPhone()){(resultCv||makeResultCanvas()).toBlob(b=>dl(b,imgName()),'image/png');return}
  if(canShareImg(resultFile))navigator.share({files:[resultFile]}).catch(e=>{if(e&&e.name!=='AbortError')showSaveOv()}); // 玩家自己按取消（AbortError）就不再跳出別的畫面

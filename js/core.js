@@ -20,7 +20,7 @@ const BEAT7_EMBED=[17.87, 23.86, 29.86, 35.86, 41.85, 47.85, 53.84, 59.84, 65.84
    握拳點預設每 8 拍一次自動算出；節奏有變化的歌可以在清單裡直接寫 grips（握拳時間表）。
    下面這首是內建的預設歌：清單讀不到（例如用 file:// 開啟）時仍可以玩。
    BEAT_P＝一拍幾秒、BEAT_FIRST＝第一個數 1 的拍、BEAT_O＝節拍格線的起點（編輯器對齊用），選歌時由 setSongVars() 更新 */
-const SONG_DEF={id:'porch',title:'Morning on the Porch',file:'morning-on-the-porch.mp3',bpm:60/.7495,firstBeat:.63+16*.7495,dur:176.85,grips:BEAT7_EMBED,
+const SONG_DEF={id:'porch',title:'門廊的早晨',file:'morning-on-the-porch.mp3',bpm:60/.7495,firstBeat:.63+16*.7495,dur:176.85,grips:BEAT7_EMBED,
  chartKey:'embed:porch80x8'}; // 內建音樂：約 80 BPM、4/4；前奏 4 小節（0～12.6 秒）不數拍。chartKey 沿用舊版，玩家在編輯器修正過的譜面才不會不見
 let SONGS=[SONG_DEF],song=SONG_DEF,BEAT_P=.7495,BEAT_O=.63,BEAT_FIRST=.63+16*.7495;
 function setSongVars(s){BEAT_P=60/s.bpm;BEAT_FIRST=s.firstBeat;BEAT_O=((s.firstBeat%BEAT_P)+BEAT_P)%BEAT_P}

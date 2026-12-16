@@ -25,6 +25,7 @@ function drawFarmerFront(c,t){
  ell(c,0,-90+bob,28,6.5,tn('#e0b13a'));ell(c,0,-92+bob,27,6,tn('#f7d557'));ell(c,0,-98+bob,15,11,tn('#f7d557'),tn('#d9a52c'),1.5);c.fillStyle=tn('#d94b3a');c.fillRect(-14.5,-97+bob,29,5);ell(c,-5,-103+bob,6,3,tn('#fff0a8'));
 }
 function drawMoleFront(c,t){
+ if(isRice())return drawDuckFront(c,t);
  const bob=-Math.abs(Math.sin(t*5+1.2))*5,B=tn('#a8744a'),D=tn('#7d5230'),w=Math.sin(t*9+.8)*.5;
  c.strokeStyle=tn('#f1a7b5');c.lineWidth=3.5;c.lineCap='round';c.beginPath();c.moveTo(-14,-8+bob);c.bezierCurveTo(-34,-4,-38,-22+Math.sin(t*5)*4,-48,-16+Math.sin(t*5+1)*4);c.stroke();
  ell(c,-9,-2,8,4.5,tn('#8a5c36'));ell(c,9,-2,8,4.5,tn('#8a5c36'));

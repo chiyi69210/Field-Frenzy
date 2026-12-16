@@ -38,7 +38,7 @@ const grpNo=i=>(tut?tutBase:0)+i+1; // 紀錄上的組號：進階第 2 段接�
 let mode='basic',flips=[],fjudged=[],calOffFlip=null;
 try{if(localStorage.getItem('moleMode')==='adv')mode='adv';const v=localStorage.getItem('moleLatFlip');if(v!==null&&isFinite(+v))calOffFlip=+v}catch(e){}
 const adv=()=>mode==='adv';
-const RULES={basic:'🎵 跟著音樂，依序數 1 到 8<br>數到第 8 拍「噠」時<br><b style="color:#d9531a">握緊拳頭</b>抓老鼠！<br>👉 先練習一次，再正式開始',adv:'🎵 跟著音樂，依序數 1 到 8<br>第 4 拍「噠」：<b style="color:#3a8fd9">翻手掌</b><br>第 8 拍「噠」：<b style="color:#d9531a">握緊拳頭</b><br>👉 先練習一次，再正式開始'};
+const RULES={basic:'跟著音樂，依序數 1 到 8<br>數到第 8 拍「噠」時<br><b style="color:#d9531a">握緊拳頭</b>抓老鼠！<br>先練習一次，再正式開始',adv:'跟著音樂，依序數 1 到 8<br>第 4 拍「噠」：<b style="color:#3a8fd9">翻手掌</b><br>第 8 拍「噠」：<b style="color:#d9531a">握緊拳頭</b><br>先練習一次，再正式開始'};
 function setMode(m){mode=m;try{localStorage.setItem('moleMode',m)}catch(e){}document.querySelectorAll('.mdb').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('rules').innerHTML=RULES[m]}
 const uAt=i=>(tut||chartKind==='embed')?BEAT_P:(chart.length>1?(i>0?chart[i]-chart[i-1]:chart[1]-chart[0]):4.2)/8;
 function makeFlips(){flips=adv()?chart.map((t,i)=>tut&&tutPh===1?NaN:t-4*uAt(i)):[];fjudged=flips.map(t=>isNaN(t))} // 進階第 1 段只握拳：沒有翻掌拍（NaN，並標成已判定）
@@ -52,7 +52,7 @@ function result(k,whiff,e,kind){
  if(tut)txt=e==null?(whiff?'還沒到喔':'沒偵測到'):k==='P'?'剛好！':e<0?'早了一點':'晚了一點';
  if(k==='M'){combo=0;if(!whiff)cnt.M++;if(!fl){farmer.fall=n;mole={st:'run',t:n}}floats.push({s:txt,k:'M',t:n,sub:fl?'翻掌':null});bursts.push({k:'M',t:n});sfx('M');if(!whiff||tut)hitFx('M',MX,MY,fl)}
  else{combo++;maxCombo=Math.max(maxCombo,combo);cnt[k]++;if(!fl){farmer.sw=n;mole={st:k==='P'?'caught':'good',t:n}}
-  floats.push({s:txt,k,t:n,cb:combo,sub:fl?'翻掌 🔄':null});bursts.push({k,t:n});sfx(k);hitFx(k,MX,MY,fl);fx.cbT=n}
+  floats.push({s:txt,k,t:n,cb:combo,sub:fl?'翻掌 ':null});bursts.push({k,t:n});sfx(k);hitFx(k,MX,MY,fl);fx.cbT=n}
  updScore();
 }
 function missBeat(i,kind='握拳'){const T=kind==='翻掌'?flips:chart,r={ph:phaseOf(i),kind,n:grpNo(i),target:T[i],resp:null,raw:null,e:null,k:'漏',pts:0,src:null,grip:null};(tut?tutRecs:recs).push(r);result('M',false,null,kind)}

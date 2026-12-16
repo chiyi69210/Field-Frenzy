@@ -1,15 +1,23 @@
 /* bgm.js — 封面背景音樂
    注意：所有 js 檔都是一般 <script>（非 module），共用同一個全域範圍，載入順序見 index.html，不可任意調換。 */
-/* ===== 封面背景音樂：The Sunny Porch 循環播放；瀏覽器要求先有一次點擊或按鍵才能出聲 ===== */
+/* ===== 封面背景音樂：整首循環播放「目前選的那首歌」，聽到的和歌曲欄顯示的永遠是同一首；換歌、選歌畫面也是用它播。
+   瀏覽器要求先有一次點擊或按鍵才能出聲 ===== */
 /* 封面音樂用 <audio> 播放：iPhone 的靜音開關會讓 Web Audio 沒聲音，<audio> 不受影響。
    iPhone／LINE 內建瀏覽器不能用程式調整 <audio> 音量，所以淡出只是盡量做，0.4 秒後一定停止。 */
-let bgm=null,bgmWant=false,bgmFadeT=null,bgmStopT=null;
+let bgm=null,bgmFile='',bgmAt=0,bgmWant=false,bgmFadeT=null,bgmStopT=null;
 const coverOn=()=>!$('startOv').classList.contains('hide');
-const BGM_VOL=.45; // 封面音樂本身的音量，再乘上「音樂」滑桿
+const BGM_VOL=.6; // 封面音樂本身的音量，再乘上「音樂」滑桿
 function bgmApplyVol(){if(bgm)try{bgm.volume=BGM_VOL*volGain(VOL.music)}catch(e){}}
-function bgmEl(){if(!bgm){bgm=new Audio('assets/music/the-sunny-porch.mp3');bgm.loop=true;bgm.preload='auto';bgm.setAttribute('playsinline','')}return bgm}
+function bgmEl(){
+ if(!bgm){bgm=new Audio();bgm.loop=true;bgm.preload='auto';bgm.setAttribute('playsinline','');
+  bgm.onloadedmetadata=()=>{if(bgmAt)try{bgm.currentTime=bgmAt}catch(e){}bgmAt=0}; // 要先拿到長度資訊才能跳到指定秒數
+  bgm.onerror=()=>console.warn('封面音樂讀取失敗：',bgmFile)}
+ if(bgmFile!==song.file){bgmFile=song.file;bgm.src='assets/music/'+bgmFile} // 換 src 會自動停掉前一首
+ return bgm}
+/* 換歌：at＝從第幾秒開始。玩家換歌時直接從數 1 的地方播，不用等前奏；播到底之後會從頭循環整首 */
+function bgmChange(at){if(!coverOn()||bgmFile===song.file)return;bgmAt=at;bgmPlay()}
 function bgmPlay(){
- if(!coverOn()||!$('songOv').classList.contains('hide'))return;bgmWant=true;const a=bgmEl();clearInterval(bgmFadeT);clearTimeout(bgmStopT);bgmApplyVol() // 選歌畫面在試聽時，封面音樂不要跟著響
+ if(!coverOn())return;bgmWant=true;const a=bgmEl();clearInterval(bgmFadeT);clearTimeout(bgmStopT);bgmApplyVol();
  if(a.paused){const pr=a.play();if(pr)pr.catch(()=>{})}
 }
 function bgmStop(){
@@ -19,7 +27,7 @@ function bgmStop(){
 }
 // 手機上「按下」那一刻瀏覽器還不一定允許出聲（要等手指放開），所以放開、點擊時都再試一次
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#startBtn,#edBtn'))return;if(coverOn()&&(!bgm||bgm.paused))bgmPlay()},true));
-addEventListener('load',bgmPlay);
+// 一進頁面不在這裡播：等 songs.js 讀完曲目、知道上次選哪首，才由 pickSong 開始，免得先下載到別首
 document.addEventListener('visibilitychange',()=>{if(!bgm)return;if(document.hidden){if(!bgm.paused)bgm.pause()}else if(bgmWant&&coverOn())bgmPlay()}); // 切到別的 App 時暫停
 /* 開場「點一下畫面開始」：瀏覽器不允許未經點擊就播放聲音，用這一下讓封面音樂響起 */
 function tapEnter(e){const o=$('tapOv');if(!o||o.classList.contains('fade'))return;if(e){e.preventDefault();e.stopPropagation()}bgmPlay();o.classList.add('fade');document.body.classList.remove('tapwait');setTimeout(()=>o.classList.add('hide'),450)}
