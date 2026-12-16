@@ -78,7 +78,8 @@
 2. 你的遊戲網址，例如 `https://chiyi69210.github.io/Field-Frenzy/`（確認授權網域有沒有加對）。
 
 ## 第 7 步：貼上安全規則（帳號系統第 1 階段上線時做）
-1. 左邊選單「**建構**」→「**Firestore Database**」→ 上方分頁選「**規則**」。
+1. 直接打開 https://console.firebase.google.com/project/field-frenzy-729dd/firestore/rules
+   （或從左邊選單「資料庫與儲存空間」→「Firestore」→ 上方分頁「**規則**」；選單名稱常改版，找不到就用上方搜尋框搜 Firestore）。
 2. 把編輯框裡原本的內容**全部刪掉**。
 3. 打開專案裡的 `firestore.rules` 檔（GitHub 網頁上點開 → 右上角「複製」按鈕），整份貼進去。
 4. 按「**發布**」。
