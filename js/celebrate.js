@@ -1,7 +1,7 @@
 /* celebrate.js — 結算慶祝：彩帶與紙花
    注意：所有 js 檔都是一般 <script>（非 module），共用同一個全域範圍，載入順序見 index.html，不可任意調換。 */
 /* ===== 結算慶祝：兩側彩帶砲、飄落紙花與彩帶 ===== */
-const CONF_COL=['#ff5a5a','#ffd23f','#5ac8fa','#8fe06a','#ff8fd1','#b18cff','#ff9a2e','#ffffff'];
+const CONF_COL=['#c8553d','#f2c230','#8fb6cf','#a7c66a','#e88b7a','#a493d6','#e8a03a','#fbf6e9']; // 繪本風的柔和彩帶色
 let endWaveT=-1e9;
 const conf={on:false,p:[],t0:0,next:[],raf:0,last:0};
 function popSfx(){try{if(!AC||AC.state!=='running')return;const t=AC.currentTime,len=.12,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
@@ -19,7 +19,7 @@ function likeSprite(){ // 「👍 讚！」整張圖只畫一次（2 倍解析�
  if(SPR.like)return SPR.like;const k=2,cv2=document.createElement('canvas');cv2.width=cv2.height=200*k;const c=cv2.getContext('2d');c.scale(k,k);c.translate(100,95);
  const g=c.createRadialGradient(0,-12,10,0,-12,70);g.addColorStop(0,'rgba(255,215,80,.55)');g.addColorStop(1,'rgba(255,215,80,0)');c.fillStyle=g;c.beginPath();c.arc(0,-12,70,0,TAU);c.fill();
  c.font='72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText('👍',0,-12);
- bigText(c,'讚！',0,40,34,'#fff27a','#ff9a2e',1,1);return SPR.like=cv2}
+ bigText(c,'讚！',0,40,34,'#fbe7a0','#e8a03a',1,1);return SPR.like=cv2}
 document.fonts&&document.fonts.ready.then(()=>{delete SPR.like}); // 字型載入後重畫一次，確保用到正確字體
 function spawnLike(){ // 冒出一個「讚」：位置和其他讚錯開，旁邊噴一小圈星星
  const cv_=$('confCv'),W=cv_._w||390,H=cv_._h||700;if(!conf.on)return;const n=now();conf.hot=n;conf.likes=(conf.likes||[]).filter(l=>n-l.t<2.2);

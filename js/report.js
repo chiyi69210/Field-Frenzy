@@ -8,32 +8,33 @@ function dl(blob,name){const a=document.createElement('a');a.href=URL.createObje
 function makeResultCanvas(){
  const S=stats(recs,extras),W=1080,H=1350,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const c=cv2.getContext('2d'),keep=TINT;TINT=[255,255,255,0];
  const F=(w,sz)=>`${w} ${sz}px Fredoka,"Noto Sans TC",sans-serif`,txt=(t,x,y,sz,col,w=700,al='center')=>{c.font=F(w,sz);c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y)};
- const panel=(x,y,w,h)=>{c.fillStyle='rgba(122,74,34,.9)';rr(c,x,y+8,w,h,28);c.fill();c.fillStyle='#fff8e6';rr(c,x,y,w,h,28);c.fill();c.lineWidth=5;c.strokeStyle='#7a4a22';c.stroke()};
- let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#74c3f2');g.addColorStop(.5,'#ffeccc');g.addColorStop(1,'#ffe2b0');c.fillStyle=g;c.fillRect(0,0,W,H);
- c.fillStyle='#8fe06a';c.beginPath();c.ellipse(W/2,H+560,W*1.05,790,0,0,TAU);c.fill();c.fillStyle='#e8c98c';c.beginPath();c.ellipse(W/2,H+560,W*1.05-60,740,0,0,TAU);c.fill();c.fillStyle='#7fd35c';c.beginPath();c.ellipse(W/2,H+560,W*1.05-90,712,0,0,TAU);c.fill();
- bigText(c,'田園大追捕',W/2,92,88,'#fff0a0','#ea6a12',1,1);
+ const panel=(x,y,w,h)=>{c.fillStyle='rgba(110,78,52,.85)';rr(c,x,y+8,w,h,28);c.fill();c.fillStyle='#fbf6e9';rr(c,x,y,w,h,28);c.fill();c.lineWidth=5;c.strokeStyle='#6e4e34';c.stroke()};
+ let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9fc6d6');g.addColorStop(.5,'#f1ead2');g.addColorStop(1,'#f4e6c6');c.fillStyle=g;c.fillRect(0,0,W,H);drawHills(c,{W,yt:1175}); // 和遊戲畫面一樣的遠山
+ c.fillStyle='#a7c66a';c.beginPath();c.ellipse(W/2,H+560,W*1.05,790,0,0,TAU);c.fill();c.fillStyle='#e6d6a8';c.beginPath();c.ellipse(W/2,H+560,W*1.05-60,740,0,0,TAU);c.fill();c.fillStyle='#93b85c';c.beginPath();c.ellipse(W/2,H+560,W*1.05-90,712,0,0,TAU);c.fill();
+ bigText(c,'田園大追捕',W/2,92,88,'#fdf0c8','#d98a36',1,1);
  {const sn=(sess&&sess.song)||song.title;let t=`${fmtDate((sess&&sess.date)||new Date())}　${sn}`;c.font=F(700,32); // 歌名太長就截斷加「…」，不要超出畫面
   if(c.measureText(t).width>940){while(t.length>4&&c.measureText(t+'…').width>940)t=t.slice(0,-1);t+='…'}txt(t,W/2,165,32,'#4a3a2a')}
  panel(80,200,920,215);
- const dShow=(sess&&sess.diff)||diff,shown=shownScore(S.score,dShow),rk=rankOf(shown),rc={S:['#ffe45c','#ff9a2e'],A:['#ff8fa3','#e8473d'],B:['#8fd8ff','#3a8fd9'],C:['#c9e8a8','#58b947']}[rk]; // 成績圖給玩家看：分數與評價都用加成後的分數
+ const dShow=(sess&&sess.diff)||diff,shown=shownScore(S.score,dShow),rk=rankOf(shown),rc={S:['#f6d77a','#e8a03a'],A:['#f0b0a0','#c8553d'],B:['#c6dce8','#6f96b8'],C:['#d6e6b0','#6fa84f']}[rk]; // 成績圖給玩家看：分數與評價都用加成後的分數
  if(phDraw(c,245,307,85)){ // 有大頭照：照片取代評價圓圈，評價改成貼在照片右下角的小徽章
-  g=c.createLinearGradient(0,332,0,392);g.addColorStop(0,rc[0]);g.addColorStop(1,rc[1]);circ(c,318,362,30,g,'#7a4a22',5);bigText(c,rk,318,365,42,'#fff','#fff7d6',1,1)}
- else{g=c.createLinearGradient(0,222,0,392);g.addColorStop(0,rc[0]);g.addColorStop(1,rc[1]);circ(c,245,307,85,g,'#7a4a22',6);bigText(c,rk,245,314,118,'#fff','#fff7d6',1,1)}
- txt('節拍分',650,250,42,'#7a4a22',900);txt(String(shown),650,335,116,'#d9531a',900);txt('/ 100',830,372,32,'#9a7a5a');
+  g=c.createLinearGradient(0,332,0,392);g.addColorStop(0,rc[0]);g.addColorStop(1,rc[1]);circ(c,318,362,30,g,'#6e4e34',5);bigText(c,rk,318,365,42,'#fff','#fff7d6',1,1)}
+ else{g=c.createLinearGradient(0,222,0,392);g.addColorStop(0,rc[0]);g.addColorStop(1,rc[1]);circ(c,245,307,85,g,'#6e4e34',6);bigText(c,rk,245,314,118,'#fff','#fff7d6',1,1)}
+ txt('節拍分',650,250,42,'#6e4e34',900);txt(String(shown),650,335,116,'#c8553d',900);txt('/ 100',830,372,32,'#9a7a5a');
  const st=starsOf(S.sd),tiles=[[adv()?'完成':'抓到',`${S.hit} / ${S.tg}`,'次'],['穩定度','★'.repeat(st)+'☆'.repeat(5-st),S.sd==null?'':`誤差約 ±${S.sd} 毫秒`],['整體節奏',tempoTxt(S.mean),S.mean==null||Math.abs(S.mean)<=40?'':`${Math.abs(S.mean)} 毫秒`]];
- tiles.forEach((t,i)=>{const x=80+i*313;panel(x,440,294,150);txt(t[0],x+147,475,34,'#7a4a22',900);txt(t[1],x+147,527,t[1].includes('★')?42:50,t[1].includes('★')?'#e8a10c':'#d9531a',900);txt(t[2],x+147,567,24,'#8a6a4a')});
+ tiles.forEach((t,i)=>{const x=80+i*313;panel(x,440,294,150);txt(t[0],x+147,475,34,'#6e4e34',900);txt(t[1],x+147,527,t[1].includes('★')?42:50,t[1].includes('★')?'#d9902a':'#c8553d',900);txt(t[2],x+147,567,24,'#7d6a52')});
  /* 手指彎曲度不放在成績圖：玩家看到百分比容易灰心，且鏡頭角度會影響數值；完整數據仍在治療師 Excel 報表。空出的位置讓握拳時間圖變高，點比較分得開 */
- panel(80,615,920,515);txt('每一次握拳的時間',W/2,652,34,'#7a4a22',900);
+ panel(80,615,920,515);txt('每一次握拳的時間',W/2,652,34,'#6e4e34',900);
  const X0=190,X1=960,Y0=690,Y1=1040,YC=(Y0+Y1)/2,sc=(Y1-Y0)/2/400;
- c.fillStyle='rgba(88,185,71,.22)';c.fillRect(X0,YC-100*sc,X1-X0,200*sc);c.strokeStyle='rgba(122,74,34,.35)';c.lineWidth=2;c.beginPath();c.moveTo(X0,YC);c.lineTo(X1,YC);c.stroke();
- txt('晚',150,Y0+12,30,'#8a6a4a',900);txt('剛好',145,YC,26,'#3f9a45',900);txt('早',150,Y1-12,30,'#8a6a4a',900);
+ c.fillStyle='rgba(111,168,79,.22)';c.fillRect(X0,YC-100*sc,X1-X0,200*sc);c.strokeStyle='rgba(122,74,34,.35)';c.lineWidth=2;c.beginPath();c.moveTo(X0,YC);c.lineTo(X1,YC);c.stroke();
+ txt('晚',150,Y0+12,30,'#7d6a52',900);txt('剛好',145,YC,26,'#5f8f45',900);txt('早',150,Y1-12,30,'#7d6a52',900);
  S.R.forEach(r=>{const x=X0+(r.o-.5)/S.tg*(X1-X0);if(r.e==null){c.strokeStyle='#a89a8a';c.lineWidth=4;c.beginPath();c.moveTo(x-8,Y1+14);c.lineTo(x+8,Y1+30);c.moveTo(x+8,Y1+14);c.lineTo(x-8,Y1+30);c.stroke();return}
-  const y=YC-Math.max(-400,Math.min(400,r.e*1000))*sc,col=r.k==='P'?'#ffc83a':r.k==='G'?'#58b947':'#e8473d';
-  if(r.kind==='翻掌'){c.beginPath();c.moveTo(x,y-12);c.lineTo(x+11,y);c.lineTo(x,y+12);c.lineTo(x-11,y);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle='#1f5f9f';c.stroke()}else circ(c,x,y,10,col,'#5a3a1c',2.5)});
+  const y=YC-Math.max(-400,Math.min(400,r.e*1000))*sc,col=r.k==='P'?'#f2c75a':r.k==='G'?'#6fa84f':'#c8553d';
+  if(r.kind==='翻掌'){c.beginPath();c.moveTo(x,y-12);c.lineTo(x+11,y);c.lineTo(x,y+12);c.lineTo(x-11,y);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle='#1f5f9f';c.stroke()}else circ(c,x,y,10,col,'#4a3420',2.5)});
  if(adv())txt('● 握拳　◆ 翻掌',X1,652,22,'#5a7a9a',700,'right');
- [['#ffc83a','完美'],['#58b947','不錯'],['#e8473d','加油'],[null,'沒偵測到']].forEach(([col,t],i)=>{const x=300+i*150;if(col)circ(c,x,1100,9,col,'#5a3a1c',2.5);else{c.strokeStyle='#a89a8a';c.lineWidth=4;c.beginPath();c.moveTo(x-7,1093);c.lineTo(x+7,1107);c.moveTo(x+7,1093);c.lineTo(x-7,1107);c.stroke()}txt(t,x+16,1101,24,'#8a6a4a',700,'left')});
+ [['#f2c75a','完美'],['#6fa84f','不錯'],['#c8553d','加油'],[null,'沒偵測到']].forEach(([col,t],i)=>{const x=300+i*150;if(col)circ(c,x,1100,9,col,'#4a3420',2.5);else{c.strokeStyle='#a89a8a';c.lineWidth=4;c.beginPath();c.moveTo(x-7,1093);c.lineTo(x+7,1107);c.moveTo(x+7,1093);c.lineTo(x-7,1107);c.stroke()}txt(t,x+16,1101,24,'#7d6a52',700,'left')});
  c.save();c.translate(445,1300);c.scale(1.1,1.1);drawMoleFront(c,.3);c.restore();c.save();c.translate(635,1300);c.scale(1.1,1.1);drawFarmerFront(c,.3);c.restore();
  txt(`難度：${dShow==='easy'?'容易':'普通'}　速度：${SPD[String(rate)]}`,W/2,1333,24,'#2f5a2a');
+ c.fillStyle=grainPattern(c);c.fillRect(0,0,W,H); // 紙張顆粒（不管畫質等級都加，成績圖是存下來的圖片）
  TINT=keep;return cv2;
 }
 /* ===== 治療師報表（Excel，三個工作表；載入失敗時改存 CSV） ===== */

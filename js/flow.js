@@ -54,7 +54,7 @@ function finishTutorial(){
  $('tdX').innerHTML=row('握拳',v.length,cnt10,'次')+(adv()?row('翻掌',vf.length,TUT_N-TUT_FO,'次'):'')
   +(ok?row('時間調整',(ms>0?'+':ms<0?'−':'')+Math.abs(ms),null,'毫秒')+'<div class="tdHint">已依照你的動作自動調整</div>'
    :'<div class="tdHint">請把整隻手放在鏡頭畫面中間<br>或改按「抓！」按鈕</div>');
- $('tdGo').textContent=ok?'開始遊戲':'直接開始遊戲';$('tdGo').style.cssText=ok?'':'background:#4fc3f7;font-size:18px;padding:10px 24px';
+ $('tdGo').textContent=ok?'開始遊戲':'直接開始遊戲';$('tdGo').style.cssText=ok?'':'background:#b8d0e0;font-size:18px;padding:10px 24px';
  $('tdAgain').textContent=ok?'再練一次':'再練一次';$('tdAgain').style.cssText=ok?'background:#8bd;font-size:18px;padding:10px 24px':'';
  const pri=ok?$('tdGo'):$('tdAgain');$('tdGo').classList.toggle('primary',ok);$('tdAgain').classList.toggle('primary',!ok);
  pri.parentNode.insertBefore(pri,$('tdT').parentNode.nextSibling);pri.insertAdjacentElement('afterend',$('tdThumb'));
